@@ -19,7 +19,9 @@ The public dataset behind [Reading Network](https://github.com/wuharlem/reading-
 - 作者的國家和生卒年多數來自 Wikidata，屬於輔助來源。有些欄位還是空的：查不到來源的不填。
 - 資料會持續更新，id 盡量不變。
 
-發現錯誤或有更好的來源，歡迎開 issue。
+發現錯誤或有更好的來源，歡迎開 issue。要直接改資料，請看 [CONTRIBUTING.md](CONTRIBUTING.md)：開 feature branch 發 pull request，檢查通過才合併。
+
+網站：https://wuharlem.github.io/reading-network/
 
 ## 直接使用 Use it
 

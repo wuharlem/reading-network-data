@@ -120,7 +120,7 @@ def validate(data, forbidden=None):
         if not isinstance(ref, list) or any(not isinstance(u, str) or not re.match(r'https?://', u) for u in ref):
             bad.append('%s: ref must be an http(s) link or a list of them' % where)
     # a node nothing connects to has no page worth opening (a translator left behind when the private lines were cut, for one)
-    used = {x for e in data['edges'] for x in (e.get('source'), e.get('target'))}
+    used = {x for e in data['edges'] for x in (e.get('source'), e.get('target')) if isinstance(x, str)}
     for nid in nodes:
         if nid not in used:
             bad.append('node %s: no line connects to it' % nid)

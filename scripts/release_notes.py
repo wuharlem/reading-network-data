@@ -25,10 +25,23 @@ def notes(changelog, version):
     return m.group(1).strip() if m else None
 
 
+def git(root, *args):
+    return subprocess.run(('git', '-C', root) + args, capture_output=True, text=True, encoding='utf-8', errors='replace')
+
+
 def at(root, commit, name):
-    """A file as it was at a commit; None when it was not there."""
-    got = subprocess.run(['git', '-C', root, 'show', '%s:%s' % (commit, name)], capture_output=True)
-    return got.stdout.decode('utf-8', 'replace') if got.returncode == 0 else None
+    """A file as it was at a commit; None when it was not there. Any other git failure stops the script."""
+    got = git(root, 'show', '%s:%s' % (commit, name))
+    if got.returncode == 0:
+        return got.stdout
+    if 'does not exist in' in got.stderr or 'exists on disk, but not in' in got.stderr:
+        return None
+    sys.exit('git could not read %s at %s: %s' % (name, commit, got.stderr.strip()))
+
+
+def blob(root, commit, name):
+    got = git(root, 'rev-parse', '--verify', '--quiet', '%s:%s' % (commit, name))
+    return got.stdout.strip() if got.returncode == 0 else None
 
 
 def version_at(root, commit):
@@ -41,14 +54,22 @@ def version_at(root, commit):
 
 def release_commit(root=ROOT):
     """The commit a release of the current version should be tagged on: walking back from HEAD along the branch's own line
-    (first parents, so never a commit of a merged branch), the oldest one in the unbroken run that carries this version
-    in data.json together with its notes in CHANGELOG.md. An earlier spell of the same version, before a revert, or a
-    version whose notes came later, does not count. None when HEAD itself cannot be released."""
+    (first parents, so never a commit of a merged branch), the oldest one in the unbroken run that has the very data.json
+    HEAD has, together with notes for its version in CHANGELOG.md. So the tag never lands on data other than what the run
+    checked, on an earlier spell of the same version before a revert, or on a version whose notes came later.
+    None when HEAD itself cannot be released."""
+    if git(root, 'rev-parse', '--is-shallow-repository').stdout.strip() != 'false':
+        sys.exit('this needs the whole history: fetch it first (actions/checkout with fetch-depth: 0)')
     version = version_at(root, 'HEAD')
-    line = subprocess.run(['git', '-C', root, 'rev-list', '--first-parent', 'HEAD'], capture_output=True, text=True, check=True)
+    data = blob(root, 'HEAD', 'data.json')
+    line = git(root, 'rev-list', '--first-parent', 'HEAD')
+    if line.returncode != 0:
+        sys.exit('git could not list the history: ' + line.stderr.strip())
     found = None
     for commit in line.stdout.split():
-        if not version or version_at(root, commit) != version or not notes(at(root, commit, 'CHANGELOG.md') or '', version):
+        if not version or not data or blob(root, commit, 'data.json') != data:
+            break
+        if not notes(at(root, commit, 'CHANGELOG.md') or '', version):
             break
         found = commit
     return found

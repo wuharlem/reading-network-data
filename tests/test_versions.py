@@ -91,6 +91,26 @@ class ReleaseCommitTest(unittest.TestCase):
         self.h.commit()
         self.assertEqual(release_commit(self.h.root), merge)
 
+    def test_data_repaired_without_a_new_version_is_tagged_where_the_repair_landed(self):
+        self.h.commit('1.0.0', noted=['1.0.0'])
+        self.h.commit('1.1.0', noted=['1.1.0'])
+        with open(os.path.join(self.h.root, 'data.json'), 'w', encoding='utf-8') as f:
+            json.dump(dict(OLD, version='1.1.0', nodes=[{'id': 'a-one'}, {'id': 'a-two'}]), f)
+        repaired = self.h.commit()
+        self.h.commit()
+        self.assertEqual(release_commit(self.h.root), repaired)
+
+    def test_a_clone_without_its_history_is_refused(self):
+        self.h.commit('1.0.0', noted=['1.0.0'])
+        self.h.commit('1.1.0', noted=['1.1.0'])
+        self.h.commit()
+        with tempfile.TemporaryDirectory() as shallow:
+            got = subprocess.run(['git', 'clone', '-q', '--depth', '1', 'file://' + self.h.root, shallow], capture_output=True, text=True)
+            self.assertEqual(got.returncode, 0, got.stderr)
+            with self.assertRaises(SystemExit) as stopped:
+                release_commit(shallow)
+            self.assertIn('whole history', str(stopped.exception))
+
     def test_nothing_to_tag_when_the_version_has_no_notes(self):
         self.h.commit('1.0.0')
         self.assertIsNone(release_commit(self.h.root))

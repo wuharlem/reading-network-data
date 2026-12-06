@@ -1,0 +1,144 @@
+#!/usr/bin/env python3
+"""Checks data.json before it is merged: the documented format, and nothing personal.
+
+usage: python3 scripts/validate.py [data.json]
+
+The format is the one in https://github.com/wuharlem/reading-network/blob/main/docs/DATA.md.
+Only the fields listed here may appear, which is what keeps reading status, ratings, ISBNs,
+notes and other personal fields out of the public data. Set the environment variable FORBIDDEN
+to a regular expression (case is ignored) to also refuse any text that matches it.
+"""
+import json, os, re, sys
+
+NODE_FIELDS = {
+    'book': {'label', 'original', 'year', 'lang', 'source'},
+    'author': {'label', 'original', 'country', 'years', 'source'},
+    'theme': {'label', 'original'},
+    'motif': {'label', 'original', 'question'},
+    'field': {'label', 'original', 'level'},
+    'award': {'label', 'original'},
+}
+LINEAGE = {'note', 'how', 'aspect', 'ref', 'refNote'}
+EDGE_FIELDS = {'wrote': set(), 'theme': set(), 'motif': set(), 'field': set(), 'award': {'note', 'ref'},
+               'influence': LINEAGE, 'cite': LINEAGE, 'mention': LINEAGE}
+ENDS = {'wrote': ({'author'}, {'book'}), 'theme': ({'book'}, {'theme'}), 'motif': ({'theme'}, {'motif'}),
+        'field': ({'book'}, {'field'}), 'award': ({'book', 'author'}, {'award'})}
+PREFIX = {'book': 'b-', 'author': 'a-', 'theme': 't-', 'motif': 'm-', 'field': 'f-', 'award': 'aw-'}
+HOW = {'師承', '自述', '評論', '改寫', '致敬', '回應', '同一作者'}
+ASPECT = {'文體', '主題', '形式', '思想', '題材', '啟蒙'}
+# links that point into somebody's own account rather than at a public page
+PERSONAL_URL = re.compile(
+    r'goodreads\.com/(user|review/list|review/show|notes)\b|kobo\.com/[^"\s]*/library\b|claude\.ai/|notion\.(so|site)/|'
+    r'docs\.google\.com/|drive\.google\.com/|mail\.google\.com/', re.I)
+EMAIL = re.compile(r'[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}')
+
+
+def strings(value):
+    if isinstance(value, str):
+        yield value
+    elif isinstance(value, list):
+        for v in value:
+            yield from strings(v)
+    elif isinstance(value, dict):
+        for v in value.values():
+            yield from strings(v)
+
+
+def validate(data, forbidden=None):
+    """Returns a list of problems; an empty list means the data may be published."""
+    bad = []
+    if not isinstance(data, dict) or set(data) != {'nodes', 'edges'}:
+        return ['top level must be an object with exactly "nodes" and "edges"']
+    nodes = {}
+    for n in data['nodes']:
+        nid = n.get('id')
+        where = 'node %s' % nid
+        if not isinstance(nid, str) or not re.fullmatch(r'[A-Za-z0-9-]+', nid):
+            bad.append('%s: id must be letters, digits and "-"' % where)
+            continue
+        if nid in nodes:
+            bad.append('%s: duplicate id' % where)
+        nodes[nid] = n
+        kind = n.get('type')
+        if kind not in NODE_FIELDS:
+            bad.append('%s: type %r is not public' % (where, kind))
+            continue
+        if not nid.startswith(PREFIX[kind]):
+            bad.append('%s: a %s id must start with %s' % (where, kind, PREFIX[kind]))
+        if not isinstance(n.get('label'), str) or not n['label'].strip():
+            bad.append('%s: no label' % where)
+        extra = set(n) - {'id', 'type'} - NODE_FIELDS[kind]
+        if extra:
+            bad.append('%s: fields not allowed in public data: %s' % (where, ', '.join(sorted(extra))))
+        if 'year' in n and (not isinstance(n['year'], int) or isinstance(n['year'], bool)):
+            bad.append('%s: year must be a whole number' % where)
+        src = n.get('source', [])
+        if not isinstance(src, list) or any(not isinstance(u, str) or not re.match(r'https?://', u) for u in src):
+            bad.append('%s: source must be a list of http(s) links' % where)
+    seen = set()
+    for e in data['edges']:
+        where = 'edge %s %s > %s' % (e.get('type'), e.get('source'), e.get('target'))
+        kind = e.get('type')
+        if kind not in EDGE_FIELDS:
+            bad.append('%s: type is not public' % where)
+            continue
+        key = (kind, e.get('source'), e.get('target'))
+        if key in seen:
+            bad.append('%s: duplicate edge' % where)
+        seen.add(key)
+        missing = [k for k in ('source', 'target') if e.get(k) not in nodes]
+        if missing:
+            bad.append('%s: %s is not a node' % (where, ' and '.join(missing)))
+            continue
+        extra = set(e) - {'type', 'source', 'target'} - EDGE_FIELDS[kind]
+        if extra:
+            bad.append('%s: fields not allowed in public data: %s' % (where, ', '.join(sorted(extra))))
+        if kind in ENDS:
+            src, dst = ENDS[kind]
+            if nodes[e['source']].get('type') not in src or nodes[e['target']].get('type') not in dst:
+                bad.append('%s: must run from %s to %s' % (where, '/'.join(sorted(src)), '/'.join(sorted(dst))))
+        if kind in ('influence', 'cite', 'mention'):
+            if not isinstance(e.get('note'), str) or not e['note'].strip():
+                bad.append('%s: a lineage line needs a note' % where)
+            for field, allowed in (('how', HOW), ('aspect', ASPECT)):
+                v = e.get(field, [])
+                if not isinstance(v, list) or set(v) - allowed:
+                    bad.append('%s: %s must be a list drawn from %s' % (where, field, '、'.join(sorted(allowed))))
+        ref = e.get('ref', [])
+        if isinstance(ref, str):  # an award line may carry a single link
+            ref = [ref]
+        if not isinstance(ref, list) or any(not isinstance(u, str) or not re.match(r'https?://', u) for u in ref):
+            bad.append('%s: ref must be an http(s) link or a list of them' % where)
+    word = re.compile(forbidden, re.I) if forbidden else None
+    for item, where in [(n, 'node %s' % n.get('id')) for n in data['nodes']] + \
+                       [(e, 'edge %s %s > %s' % (e.get('type'), e.get('source'), e.get('target'))) for e in data['edges']]:
+        for s in strings(item):
+            if PERSONAL_URL.search(s):
+                bad.append('%s: link into a personal account: %s' % (where, PERSONAL_URL.search(s).group(0)))
+            if EMAIL.search(s):
+                bad.append('%s: contains an e-mail address' % where)
+            if word and word.search(s):
+                bad.append('%s: contains forbidden text %r' % (where, word.search(s).group(0)))
+    return bad
+
+
+def main(argv):
+    path = argv[1] if len(argv) > 1 else 'data.json'
+    try:
+        with open(path, encoding='utf-8') as f:
+            data = json.load(f)
+    except (OSError, ValueError) as err:
+        print('cannot read %s: %s' % (path, err))
+        return 1
+    bad = validate(data, os.environ.get('FORBIDDEN') or None)
+    for line in bad[:200]:
+        print(line)
+    if bad:
+        print('\n%d problem(s) in %s' % (len(bad), path))
+        return 1
+    print('ok: %d nodes, %d edges' % (len(data['nodes']), len(data['edges'])))
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv))

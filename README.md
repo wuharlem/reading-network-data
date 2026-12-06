@@ -30,7 +30,7 @@ The public dataset behind [Reading Network](https://github.com/wuharlem/reading-
 | 影響線帶有警語（`refNote`） | 770 條裡 150 條：只有紙本來源 53、來源偏弱 51、來源存疑 22、連結待補 13、未能核對 3、說法分歧 1 |
 | 完全沒有來源連結的影響線 | 1 條 |
 | 來源只有維基百科或 Wikidata 的節點（方法裡算輔助來源） | 書 463 本、作者 291 位 |
-| 沒有國家的作者 | 54 位 |
+| 沒有國家的作者 | 55 位（其中 1 位只有出生地的補充） |
 | 沒有生卒年的作者 | 55 位 |
 | 沒有首次出版年的書 | 27 本 |
 | 沒有原文書名的書 | 57 本 |
@@ -46,7 +46,7 @@ The table above lists where the data still falls short of its own method: 150 of
 
 ## 版號 Versions
 
-`data.json` 開頭的 `version` 是這份資料的版號，每次修改都會升，紀錄在 [CHANGELOG.md](CHANGELOG.md)，每一版都有 [Release](https://github.com/wuharlem/reading-network-data/releases)。`format` 是資料格式的編號。網站頁尾顯示的「資料 v1.0.0」就是這個版號。
+`data.json` 開頭的 `version` 是這份資料的版號，每次修改都會升，紀錄在 [CHANGELOG.md](CHANGELOG.md)，每一版都有 [Release](https://github.com/wuharlem/reading-network-data/releases)。`format` 是資料格式的編號，現在是 2：語言、國家、影響的依據和面向都寫成代碼（`en`、`US`、`own-account`），畫面上的中英文由網站決定。網站頁尾顯示的「資料 v2.0.0」就是這個版號。
 
 Every change raises `version` in `data.json`; see [CHANGELOG.md](CHANGELOG.md) and the releases. To pin a version, use its tag in place of `main` in the address below.
 

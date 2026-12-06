@@ -21,6 +21,9 @@ PREFIX = {kind: spec['prefix'] for kind, spec in FORMAT['nodes'].items()}
 LINEAGE = set(FORMAT['lineage'])
 HOW = set(FORMAT['how'])
 ASPECT = set(FORMAT['aspect'])
+LEVEL = set(FORMAT['level'])
+# lang and country are codes (ISO 639, ISO 3166 or an x- code of our own), never words
+CODES = {field: re.compile(pattern) for field, pattern in FORMAT['codes'].items()}
 VERSION = re.compile(r'[0-9]+\.[0-9]+\.[0-9]+')
 # links that point into somebody's own account rather than at a public page
 PERSONAL_URL = re.compile(
@@ -75,6 +78,13 @@ def validate(data, forbidden=None):
         extra = set(n) - {'id', 'type'} - NODE_FIELDS[kind]
         if extra:
             bad.append('%s: fields not allowed in public data: %s' % (where, ', '.join(sorted(extra))))
+        for field, pattern in CODES.items():
+            if field in n and (not isinstance(n[field], str) or not pattern.search(n[field])):
+                bad.append('%s: %s must be a code matching %s, not a word' % (where, field, pattern.pattern))
+        if 'level' in n and n['level'] not in LEVEL:
+            bad.append('%s: level must be one of %s' % (where, ', '.join(sorted(LEVEL))))
+        if 'countryNoteEn' in n and 'countryNote' not in n:
+            bad.append('%s: countryNoteEn is the English of countryNote, which is missing' % where)
         if 'year' in n and (not isinstance(n['year'], int) or isinstance(n['year'], bool)):
             bad.append('%s: year must be a whole number' % where)
         src = n.get('source', [])
@@ -113,7 +123,7 @@ def validate(data, forbidden=None):
             for field, allowed in (('how', HOW), ('aspect', ASPECT)):
                 v = e.get(field, [])
                 if not isinstance(v, list) or set(v) - allowed:
-                    bad.append('%s: %s must be a list drawn from %s' % (where, field, '、'.join(sorted(allowed))))
+                    bad.append('%s: %s must be a list drawn from %s' % (where, field, ', '.join(sorted(allowed))))
         ref = e.get('ref', [])
         if isinstance(ref, str):  # an award line may carry a single link
             ref = [ref]

@@ -10,10 +10,30 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Tests for the validator
+        with:
+          fetch-depth: 0
+      - name: Tests for the scripts
         run: python3 -m unittest discover -s tests -v
       - name: Format and personal-data check
         env:
           # text that must never appear in the public data (case is ignored); FORBIDDEN_WORDS adds more
           FORBIDDEN: 使用者|harlem${{ vars.FORBIDDEN_WORDS && format('|{0}', vars.FORBIDDEN_WORDS) || '' }}
-        run: python3 scripts/validate.py data.json
+        run: python3 tools/validate.py data.json
+      - name: A change to the data comes with a new version and changelog notes
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          git show "origin/$BASE_REF:data.json" > "$RUNNER_TEMP/before.json"
+          python3 scripts/check_version.py "$RUNNER_TEMP/before.json" data.json CHANGELOG.md
+  # A job of its own, so that it warns without standing in the way: when the format changes in the code repository,
+  # this turns red here until format.json is copied over, but a pull request that only adds a book can still merge.
+  format-copy:
+    if: github.repository == 'wuharlem/reading-network-data'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: format.json is the same as in the code repository
+        run: |
+          curl -fsSL --retry 3 https://raw.githubusercontent.com/wuharlem/reading-network/main/data/format.json -o "$RUNNER_TEMP/format.json"
+          diff "$RUNNER_TEMP/format.json" format.json

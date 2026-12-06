@@ -44,6 +44,12 @@ The table above lists where the data still falls short of its own method: 150 of
 
 網站：https://wuharlem.github.io/reading-network/
 
+## 版號 Versions
+
+`data.json` 開頭的 `version` 是這份資料的版號，每次修改都會升，紀錄在 [CHANGELOG.md](CHANGELOG.md)，每一版都有 [Release](https://github.com/wuharlem/reading-network-data/releases)。`format` 是資料格式的編號。網站頁尾顯示的「資料 v1.0.0」就是這個版號。
+
+Every change raises `version` in `data.json`; see [CHANGELOG.md](CHANGELOG.md) and the releases. To pin a version, use its tag in place of `main` in the address below.
+
 ## 直接使用 Use it
 
 ```

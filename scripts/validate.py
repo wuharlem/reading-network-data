@@ -3,29 +3,25 @@
 
 usage: python3 scripts/validate.py [data.json]
 
-The format is the one in https://github.com/wuharlem/reading-network/blob/main/docs/DATA.md.
-Only the fields listed here may appear, which is what keeps reading status, ratings, ISBNs,
+The format is the one in https://github.com/wuharlem/reading-network/blob/main/docs/DATA.md; this script reads it
+from format.json, a copy of data/format.json in that repository. Only the fields listed there may appear, which is what keeps reading status, ratings, ISBNs,
 notes and other personal fields out of the public data. Set the environment variable FORBIDDEN
 to a regular expression (case is ignored) to also refuse any text that matches it.
 """
 import json, os, re, sys
 
-NODE_FIELDS = {
-    'book': {'label', 'original', 'year', 'lang', 'source'},
-    'author': {'label', 'original', 'country', 'years', 'source'},
-    'theme': {'label', 'original'},
-    'motif': {'label', 'original', 'question', 'questionEn'},
-    'field': {'label', 'original', 'level'},
-    'award': {'label', 'original'},
-}
-LINEAGE = {'note', 'how', 'aspect', 'ref', 'refNote'}
-EDGE_FIELDS = {'wrote': set(), 'theme': set(), 'motif': set(), 'field': set(), 'award': {'note', 'ref'},
-               'influence': LINEAGE, 'cite': LINEAGE, 'mention': LINEAGE}
-ENDS = {'wrote': ({'author'}, {'book'}), 'theme': ({'book'}, {'theme'}), 'motif': ({'theme'}, {'motif'}),
-        'field': ({'book'}, {'field'}), 'award': ({'book', 'author'}, {'award'})}
-PREFIX = {'book': 'b-', 'author': 'a-', 'theme': 't-', 'motif': 'm-', 'field': 'f-', 'award': 'aw-'}
-HOW = {'師承', '自述', '評論', '改寫', '致敬', '回應', '同一作者'}
-ASPECT = {'文體', '主題', '形式', '思想', '題材', '啟蒙'}
+# format.json is a copy of data/format.json in the code repository; the check in CI fails when the two differ
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'format.json'), encoding='utf-8') as _f:
+    FORMAT = json.load(_f)
+NODE_FIELDS = {kind: set(spec['fields']) for kind, spec in FORMAT['nodes'].items()}
+EDGE_FIELDS = {kind: set(spec['fields']) for kind, spec in FORMAT['edges'].items()}
+# edge type -> (allowed source types, allowed target types)
+ENDS = {kind: (set(spec['from']), set(spec['to'])) for kind, spec in FORMAT['edges'].items() if 'from' in spec}
+PREFIX = {kind: spec['prefix'] for kind, spec in FORMAT['nodes'].items()}
+LINEAGE = set(FORMAT['lineage'])
+HOW = set(FORMAT['how'])
+ASPECT = set(FORMAT['aspect'])
+VERSION = re.compile(r'[0-9]+\.[0-9]+\.[0-9]+')
 # links that point into somebody's own account rather than at a public page
 PERSONAL_URL = re.compile(
     r'goodreads\.com/(user|review/list|review/show|notes)\b|kobo\.com/[^"\s]*/library\b|claude\.ai/|notion\.(so|site)/|'
@@ -49,8 +45,12 @@ def strings(value):
 def validate(data, forbidden=None):
     """Returns a list of problems; an empty list means the data may be published."""
     bad = []
-    if not isinstance(data, dict) or set(data) != {'nodes', 'edges'}:
-        return ['top level must be an object with exactly "nodes" and "edges"']
+    if not isinstance(data, dict) or set(data) != {'format', 'version', 'nodes', 'edges'}:
+        return ['top level must be an object with exactly "format", "version", "nodes" and "edges"']
+    if data['format'] != FORMAT['format'] or isinstance(data['format'], bool):
+        bad.append('format must be %d, the format this repository checks against' % FORMAT['format'])
+    if not isinstance(data['version'], str) or not VERSION.fullmatch(data['version']):
+        bad.append('version must be three numbers, such as 1.2.0')
     nodes = {}
     for n in data['nodes']:
         nid = n.get('id')
@@ -101,7 +101,7 @@ def validate(data, forbidden=None):
             src, dst = ENDS[kind]
             if nodes[e['source']].get('type') not in src or nodes[e['target']].get('type') not in dst:
                 bad.append('%s: must run from %s to %s' % (where, '/'.join(sorted(src)), '/'.join(sorted(dst))))
-        if kind in ('influence', 'cite', 'mention'):
+        if kind in LINEAGE:
             if not isinstance(e.get('note'), str) or not e['note'].strip():
                 bad.append('%s: a lineage line needs a note' % where)
             for field, allowed in (('how', HOW), ('aspect', ASPECT)):

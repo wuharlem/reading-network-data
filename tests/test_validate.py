@@ -4,6 +4,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 from validate import validate
 
 GOOD = {
+    'format': 1,
+    'version': '1.0.0',
     'nodes': [
         {'id': 'a-one', 'type': 'author', 'label': '甲', 'original': 'One', 'country': 'X', 'years': '1900–1980',
          'source': ['https://example.org/a']},
@@ -38,6 +40,15 @@ class ValidateTest(unittest.TestCase):
 
     def test_good_data_passes(self):
         self.assertEqual(validate(GOOD), [])
+
+    def test_format_and_version_are_required(self):
+        self.assertRefused(lambda d: d.pop('version'), 'top level must be an object')
+        self.assertRefused(lambda d: d.pop('format'), 'top level must be an object')
+        self.assertRefused(lambda d: d.update(extra=1), 'top level must be an object')
+        for value in (2, '1', True, None):
+            self.assertRefused(lambda d: d.update(format=value), 'format must be 1')
+        for value in ('v1.0.0', '1.0', 1, '1.0.0-beta', ''):
+            self.assertRefused(lambda d: d.update(version=value), 'version must be three numbers')
 
     def test_english_question_is_allowed(self):
         self.assertEqual(self.problems(lambda d: d['nodes'][4].update(questionEn='Why?')), [])

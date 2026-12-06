@@ -1,4 +1,4 @@
-{"nodes":[
+{"format":1,"version":"1.0.0","nodes":[
 {"id":"a-abrams","type":"author","label":"道格拉斯．亞伯拉姆","original":"Douglas Abrams","years":"1967–","source":["https://en.wikipedia.org/wiki/The_Book_of_Joy","https://www.wikidata.org/wiki/Q44934372"]},
 {"id":"a-ackerman","type":"author","label":"黛安．艾克曼","original":"Diane Ackerman","country":"美國","years":"1948–","source":["https://www.books.com.tw/products/0010802650","https://www.kingstone.com.tw/basic/2013940014189/","https://www.britannica.com/biography/Diane-Ackerman"]},
 {"id":"a-adamovich","type":"author","label":"Ales Adamovich","original":"Ales Adamovich","country":"白羅斯","years":"1927–1994","source":["https://www.criterion.com/current/posts/7006-read-and-see-ales-adamovich-and-literature-out-of-fire","https://www.wikidata.org/wiki/Q52488"]},

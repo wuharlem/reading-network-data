@@ -10,10 +10,22 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Tests for the validator
+        with:
+          fetch-depth: 0
+      - name: Tests for the scripts
         run: python3 -m unittest discover -s tests -v
       - name: Format and personal-data check
         env:
           # text that must never appear in the public data (case is ignored); FORBIDDEN_WORDS adds more
           FORBIDDEN: 使用者|harlem${{ vars.FORBIDDEN_WORDS && format('|{0}', vars.FORBIDDEN_WORDS) || '' }}
         run: python3 scripts/validate.py data.json
+      - name: A change to the data comes with a new version and changelog notes
+        if: github.event_name == 'pull_request'
+        run: |
+          git show "origin/${{ github.base_ref }}:data.json" > "$RUNNER_TEMP/before.json"
+          python3 scripts/check_version.py "$RUNNER_TEMP/before.json" data.json CHANGELOG.md
+      - name: format.json is the same as in the code repository
+        if: github.repository == 'wuharlem/reading-network-data'
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/wuharlem/reading-network/main/data/format.json -o "$RUNNER_TEMP/format.json"
+          diff "$RUNNER_TEMP/format.json" format.json

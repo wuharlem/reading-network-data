@@ -10,9 +10,9 @@
 
 ## v2.0.0 (2026-12-06)
 
-資料格式第 2 版：程式會拿來比對的值從中文字改成代碼，內容沒有增減（節點和線的數量、說明文字、來源都一樣）。
+資料格式第 2 版：程式會拿來比對的值從中文字改成代碼，節點和線沒有增減，說明文字和來源都一樣。
 
-- `lang`：語言改成 ISO 639 代碼（`英文` → `en`、`古希臘文` → `grc`）。
+- `lang`：語言改成 ISO 639 代碼（`英文` → `en`、`古希臘文` → `grc`）。愛比克泰德的《Enchiridion》原本只寫「希臘文」，是二世紀的古希臘文，標成 `grc`，跟其他古希臘文的書一致。
 - `country`：國家改成 ISO 3166 兩碼（`美國` → `US`）；沒有現行代碼的用 `x-` 開頭的自訂代碼（`x-ancient-greece`、`x-ancient-rome`、`x-austria-hungary`、`x-tibet`），蘇聯用 `SU`。原本寫在括號裡的補充搬到新欄位 `countryNote`，英文在 `countryNoteEn`。
 - `how`：`師承` → `teacher`、`自述` → `own-account`、`評論` → `critics`、`改寫` → `rewriting`、`致敬` → `homage`、`回應` → `response`、`同一作者` → `same-writer`。
 - `aspect`：`文體` → `style`、`主題` → `theme`、`形式` → `form`、`思想` → `ideas`、`題材` → `subject`、`啟蒙` → `first-spark`。

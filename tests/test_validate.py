@@ -126,7 +126,21 @@ class ValidateTest(unittest.TestCase):
         self.assertRefused(lambda d: d['nodes'][0].update(country=None), 'country must be a code')
         self.assertRefused(lambda d: d['nodes'][5].update(level='大類'), 'level must be one of')
         self.assertRefused(lambda d: d['edges'][5].update(how=['自述']), 'how must be')
-        self.assertRefused(lambda d: d['nodes'][0].pop('countryNote'), 'countryNoteEn is the English of countryNote')
+        for value in ('US\n', 'en\n'):
+            self.assertRefused(lambda d: d['nodes'][0].update(country=value), 'country must be a code')
+        self.assertRefused(lambda d: d['nodes'][2].update(lang='en\n'), 'lang must be a code')
+
+    def test_the_note_on_a_country_comes_in_both_languages_as_text(self):
+        self.assertRefused(lambda d: d['nodes'][0].pop('countryNote'), 'go together')
+        self.assertRefused(lambda d: d['nodes'][0].pop('countryNoteEn'), 'go together')
+        self.assertRefused(lambda d: d['nodes'][0].update(countryNote=5), 'go together')
+        self.assertRefused(lambda d: d['nodes'][0].update(countryNoteEn=' '), 'go together')
+
+    def test_values_of_the_wrong_shape_are_reported_not_crashed_on(self):
+        self.assertRefused(lambda d: d['nodes'][5].update(level=['broad']), 'level must be one of')
+        self.assertRefused(lambda d: d['nodes'][5].update(type=['field']), 'is not public')
+        self.assertRefused(lambda d: d['edges'][5].update(how=[['own-account']]), 'how must be')
+        self.assertRefused(lambda d: d['edges'][5].update(type=['influence']), 'type is not public')
         self.assertEqual(self.problems(lambda d: d['nodes'][0].update(country='x-ancient-rome')), [])
         self.assertEqual(self.problems(lambda d: d['nodes'][2].update(lang='grc')), [])
 

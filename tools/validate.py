@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Checks data.json before it is merged: the documented format, and nothing personal.
 
-usage: python3 scripts/validate.py [data.json]
+usage: python3 tools/validate.py [data.json]
 
 The format is the one in https://github.com/wuharlem/reading-network/blob/main/docs/DATA.md; this script reads it
 from format.json, a copy of data/format.json in that repository. Only the fields listed there may appear, which is what keeps reading status, ratings, ISBNs,

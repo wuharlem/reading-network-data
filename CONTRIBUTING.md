@@ -16,14 +16,14 @@ Never push to `main`: open a feature branch and a pull request, and merge only w
 git checkout -b add-some-books
 # 修改 data.json
 # 升 data.json 的 version，在 CHANGELOG.md 加一節
-python3 scripts/validate.py data.json     # 本機先檢查
+python3 tools/validate.py data.json     # 本機先檢查
 git commit -am "Add ..." && git push -u origin add-some-books
 # 到 GitHub 開 pull request，等檢查通過再合併
 ```
 
 ## 檢查什麼 What the check does
 
-`scripts/validate.py` 會擋下：
+`tools/validate.py` 會擋下：
 
 - 不在[資料格式](https://github.com/wuharlem/reading-network/blob/main/docs/DATA.md)裡的欄位、節點類型、連線類型。個人欄位就是靠這份白名單擋住的。白名單讀自 `format.json`，它是程式 repo `data/format.json` 的複本；格式要改請先改那邊，再把檔案複製過來，CI 會檢查兩份一樣。
 - 檔案開頭沒有 `format` 和 `version`，或 `version` 不是 `1.2.0` 這種三段數字。

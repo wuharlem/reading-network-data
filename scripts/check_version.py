@@ -22,7 +22,9 @@ def number(version):
 
 
 def has_notes(changelog, version):
-    return bool(re.search(r'^## v%s(?![\w.])[^\n]*\n(.*?\S.*?)(?=^## |\Z)' % re.escape(version), changelog, re.M | re.S))
+    """True when the changelog has a "## v<version>" heading with some text under it, before the next heading."""
+    m = re.search(r'^## v%s(?![\w.])[^\n]*\n(.*?)(?=^## |\Z)' % re.escape(version), changelog, re.M | re.S)
+    return bool(m and m.group(1).strip())
 
 
 def check(before, now, changelog):

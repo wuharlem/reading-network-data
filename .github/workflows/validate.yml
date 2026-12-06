@@ -18,7 +18,7 @@ jobs:
         env:
           # text that must never appear in the public data (case is ignored); FORBIDDEN_WORDS adds more
           FORBIDDEN: 使用者|harlem${{ vars.FORBIDDEN_WORDS && format('|{0}', vars.FORBIDDEN_WORDS) || '' }}
-        run: python3 scripts/validate.py data.json
+        run: python3 tools/validate.py data.json
       - name: A change to the data comes with a new version and changelog notes
         if: github.event_name == 'pull_request'
         run: |

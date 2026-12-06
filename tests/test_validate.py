@@ -4,16 +4,16 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 from validate import validate
 
 GOOD = {
-    'format': 1,
-    'version': '1.0.0',
+    'format': 2,
+    'version': '2.0.0',
     'nodes': [
-        {'id': 'a-one', 'type': 'author', 'label': '甲', 'original': 'One', 'country': 'X', 'years': '1900–1980',
+        {'id': 'a-one', 'type': 'author', 'label': '甲', 'original': 'One', 'country': 'US', 'countryNote': '生於德國', 'countryNoteEn': 'born in Germany', 'years': '1900–1980',
          'source': ['https://example.org/a']},
         {'id': 'a-two', 'type': 'author', 'label': '乙'},
-        {'id': 'b-one', 'type': 'book', 'label': '書', 'year': 1950, 'lang': '英文', 'source': ['https://example.org/b']},
+        {'id': 'b-one', 'type': 'book', 'label': '書', 'year': 1950, 'lang': 'en', 'source': ['https://example.org/b']},
         {'id': 't-one', 'type': 'theme', 'label': '題', 'original': 'Theme'},
         {'id': 'm-one', 'type': 'motif', 'label': '母', 'original': 'Motif', 'question': '?'},
-        {'id': 'f-one', 'type': 'field', 'label': '域', 'original': 'Field', 'level': '大類'},
+        {'id': 'f-one', 'type': 'field', 'label': '域', 'original': 'Field', 'level': 'broad'},
         {'id': 'aw-one', 'type': 'award', 'label': '獎'},
     ],
     'edges': [
@@ -22,8 +22,8 @@ GOOD = {
         {'type': 'motif', 'source': 't-one', 'target': 'm-one'},
         {'type': 'field', 'source': 'b-one', 'target': 'f-one'},
         {'type': 'award', 'source': 'b-one', 'target': 'aw-one', 'note': '1951', 'ref': 'https://example.org/prize'},
-        {'type': 'influence', 'source': 'a-one', 'target': 'a-two', 'note': '乙說過受甲影響。', 'how': ['自述'],
-         'aspect': ['文體'], 'ref': ['https://example.org/i']},
+        {'type': 'influence', 'source': 'a-one', 'target': 'a-two', 'note': '乙說過受甲影響。', 'how': ['own-account'],
+         'aspect': ['style'], 'ref': ['https://example.org/i']},
     ],
 }
 
@@ -45,13 +45,13 @@ class ValidateTest(unittest.TestCase):
         self.assertRefused(lambda d: d.pop('version'), 'top level must be an object')
         self.assertRefused(lambda d: d.pop('format'), 'top level must be an object')
         self.assertRefused(lambda d: d.update(extra=1), 'top level must be an object')
-        for value in (2, '1', True, None):
-            self.assertRefused(lambda d: d.update(format=value), 'format must be 1')
+        for value in (1, 3, '2', True, None):
+            self.assertRefused(lambda d: d.update(format=value), 'format must be 2')
         for value in ('v1.0.0', '1.0', 1, '1.0.0-beta', ''):
             self.assertRefused(lambda d: d.update(version=value), 'version must be three numbers')
 
     def test_a_format_written_as_a_fraction_is_refused(self):
-        self.assertRefused(lambda d: d.update(format=1.0), 'format must be 1')
+        self.assertRefused(lambda d: d.update(format=2.0), 'format must be 2')
 
     def test_malformed_lists_are_reported_not_crashed_on(self):
         self.assertRefused(lambda d: d.update(nodes=['a-one']), '"nodes" must be a list of objects')
@@ -116,7 +116,33 @@ class ValidateTest(unittest.TestCase):
     def test_lineage_lines_need_a_note_and_known_words(self):
         self.assertRefused(lambda d: d['edges'][5].pop('note'), 'needs a note')
         self.assertRefused(lambda d: d['edges'][5].update({'how': ['聽說']}), 'how must be')
-        self.assertRefused(lambda d: d['edges'][5].update({'aspect': '文體'}), 'aspect must be')
+        self.assertRefused(lambda d: d['edges'][5].update({'aspect': 'style'}), 'aspect must be')
+
+    def test_words_where_codes_belong_are_refused(self):
+        self.assertRefused(lambda d: d['nodes'][2].update(lang='英文'), 'lang must be a code')
+        self.assertRefused(lambda d: d['nodes'][2].update(lang='EN'), 'lang must be a code')
+        self.assertRefused(lambda d: d['nodes'][0].update(country='美國'), 'country must be a code')
+        self.assertRefused(lambda d: d['nodes'][0].update(country='usa'), 'country must be a code')
+        self.assertRefused(lambda d: d['nodes'][0].update(country=None), 'country must be a code')
+        self.assertRefused(lambda d: d['nodes'][5].update(level='大類'), 'level must be one of')
+        self.assertRefused(lambda d: d['edges'][5].update(how=['自述']), 'how must be')
+        for value in ('US\n', 'en\n'):
+            self.assertRefused(lambda d: d['nodes'][0].update(country=value), 'country must be a code')
+        self.assertRefused(lambda d: d['nodes'][2].update(lang='en\n'), 'lang must be a code')
+
+    def test_the_note_on_a_country_comes_in_both_languages_as_text(self):
+        self.assertRefused(lambda d: d['nodes'][0].pop('countryNote'), 'go together')
+        self.assertRefused(lambda d: d['nodes'][0].pop('countryNoteEn'), 'go together')
+        self.assertRefused(lambda d: d['nodes'][0].update(countryNote=5), 'go together')
+        self.assertRefused(lambda d: d['nodes'][0].update(countryNoteEn=' '), 'go together')
+
+    def test_values_of_the_wrong_shape_are_reported_not_crashed_on(self):
+        self.assertRefused(lambda d: d['nodes'][5].update(level=['broad']), 'level must be one of')
+        self.assertRefused(lambda d: d['nodes'][5].update(type=['field']), 'is not public')
+        self.assertRefused(lambda d: d['edges'][5].update(how=[['own-account']]), 'how must be')
+        self.assertRefused(lambda d: d['edges'][5].update(type=['influence']), 'type is not public')
+        self.assertEqual(self.problems(lambda d: d['nodes'][0].update(country='x-ancient-rome')), [])
+        self.assertEqual(self.problems(lambda d: d['nodes'][2].update(lang='grc')), [])
 
     def test_links_and_years_must_be_well_formed(self):
         self.assertRefused(lambda d: d['nodes'][2].update({'year': '1950'}), 'whole number')

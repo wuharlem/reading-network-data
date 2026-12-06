@@ -26,6 +26,7 @@ git commit -am "Add ..." && git push -u origin add-some-books
 `tools/validate.py` 會擋下：
 
 - 不在[資料格式](https://github.com/wuharlem/reading-network/blob/main/docs/DATA.md)裡的欄位、節點類型、連線類型。個人欄位就是靠這份白名單擋住的。白名單讀自 `format.json`，它是程式 repo `data/format.json` 的複本；格式要改請先改那邊，再把檔案複製過來，CI 會檢查兩份一樣。
+- 語言或國家寫成文字而不是代碼（要寫 `ja`、`JP`，不是 `日文`、`日本`），或 `how`、`aspect`、`level` 用了清單以外的值。
 - 檔案開頭沒有 `format` 和 `version`，或 `version` 不是 `1.2.0` 這種三段數字。
 - 重複或格式不對的 id、連到不存在節點的線、方向接反的線、重複的線。
 - 沒有任何連線的節點（例如只剩名字的譯者）。

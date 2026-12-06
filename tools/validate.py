@@ -21,6 +21,9 @@ PREFIX = {kind: spec['prefix'] for kind, spec in FORMAT['nodes'].items()}
 LINEAGE = set(FORMAT['lineage'])
 HOW = set(FORMAT['how'])
 ASPECT = set(FORMAT['aspect'])
+LEVEL = set(FORMAT['level'])
+# lang and country are codes (ISO 639, ISO 3166 or an x- code of our own), never words
+CODES = {field: re.compile(pattern) for field, pattern in FORMAT['codes'].items()}
 VERSION = re.compile(r'[0-9]+\.[0-9]+\.[0-9]+')
 # links that point into somebody's own account rather than at a public page
 PERSONAL_URL = re.compile(
@@ -65,7 +68,7 @@ def validate(data, forbidden=None):
             bad.append('%s: duplicate id' % where)
         nodes[nid] = n
         kind = n.get('type')
-        if kind not in NODE_FIELDS:
+        if not isinstance(kind, str) or kind not in NODE_FIELDS:
             bad.append('%s: type %r is not public' % (where, kind))
             continue
         if not nid.startswith(PREFIX[kind]):
@@ -75,6 +78,14 @@ def validate(data, forbidden=None):
         extra = set(n) - {'id', 'type'} - NODE_FIELDS[kind]
         if extra:
             bad.append('%s: fields not allowed in public data: %s' % (where, ', '.join(sorted(extra))))
+        for field, pattern in CODES.items():
+            if field in n and (not isinstance(n[field], str) or not pattern.fullmatch(n[field])):
+                bad.append('%s: %s must be a code matching %s, not a word' % (where, field, pattern.pattern))
+        if 'level' in n and not (isinstance(n['level'], str) and n['level'] in LEVEL):
+            bad.append('%s: level must be one of %s' % (where, ', '.join(sorted(LEVEL))))
+        notes = [n[k] for k in ('countryNote', 'countryNoteEn') if k in n]
+        if notes and (len(notes) != 2 or any(not isinstance(x, str) or not x.strip() for x in notes)):
+            bad.append('%s: countryNote and countryNoteEn go together, both as text' % where)
         if 'year' in n and (not isinstance(n['year'], int) or isinstance(n['year'], bool)):
             bad.append('%s: year must be a whole number' % where)
         src = n.get('source', [])
@@ -86,7 +97,7 @@ def validate(data, forbidden=None):
     for e in data['edges']:
         where = 'edge %s %s > %s' % (e.get('type'), e.get('source'), e.get('target'))
         kind = e.get('type')
-        if kind not in EDGE_FIELDS:
+        if not isinstance(kind, str) or kind not in EDGE_FIELDS:
             bad.append('%s: type is not public' % where)
             continue
         if not isinstance(e.get('source'), str) or not isinstance(e.get('target'), str):
@@ -105,15 +116,16 @@ def validate(data, forbidden=None):
             bad.append('%s: fields not allowed in public data: %s' % (where, ', '.join(sorted(extra))))
         if kind in ENDS:
             src, dst = ENDS[kind]
-            if nodes[e['source']].get('type') not in src or nodes[e['target']].get('type') not in dst:
+            ends = [nodes[e[k]].get('type') for k in ('source', 'target')]
+            if any(not isinstance(x, str) for x in ends) or ends[0] not in src or ends[1] not in dst:
                 bad.append('%s: must run from %s to %s' % (where, '/'.join(sorted(src)), '/'.join(sorted(dst))))
         if kind in LINEAGE:
             if not isinstance(e.get('note'), str) or not e['note'].strip():
                 bad.append('%s: a lineage line needs a note' % where)
             for field, allowed in (('how', HOW), ('aspect', ASPECT)):
                 v = e.get(field, [])
-                if not isinstance(v, list) or set(v) - allowed:
-                    bad.append('%s: %s must be a list drawn from %s' % (where, field, '、'.join(sorted(allowed))))
+                if not isinstance(v, list) or any(not isinstance(x, str) or x not in allowed for x in v):
+                    bad.append('%s: %s must be a list drawn from %s' % (where, field, ', '.join(sorted(allowed))))
         ref = e.get('ref', [])
         if isinstance(ref, str):  # an award line may carry a single link
             ref = [ref]

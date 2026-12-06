@@ -6,7 +6,7 @@ The public dataset behind [Reading Network](https://github.com/wuharlem/reading-
 
 ## 裡面有什麼 What is in it
 
-- 646 本書、716 位作者、183 個主題、22 個母題、21 個領域、14 個獎項
+- 864 本書、716 位作者、183 個主題、22 個母題、21 個領域、14 個獎項
 - 755 條影響線，另有 9 條引用、6 條書中提到；每條都附說明，幾乎都有來源連結
 - 書和作者的 `source` 是查證用的來源網址
 

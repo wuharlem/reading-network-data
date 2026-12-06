@@ -24,6 +24,8 @@ git commit -am "Add ..." && git push -u origin add-some-books
 
 - 不在[資料格式](https://github.com/wuharlem/reading-network/blob/main/docs/DATA.md)裡的欄位、節點類型、連線類型。個人欄位就是靠這份白名單擋住的。
 - 重複或格式不對的 id、連到不存在節點的線、方向接反的線、重複的線。
+- 沒有任何連線的節點（例如只剩名字的譯者）。
+- 用搜尋結果頁當 `source`（例如博客來的搜尋網址）。請連到那本書或那位作者自己的頁面；圖書館的館藏紀錄可以。
 - 沒有說明的譜系線，`how`、`aspect` 用了固定詞以外的字。
 - 不是 http(s) 的來源連結，指向個人帳號的連結（Goodreads 個人書櫃、Kobo 書櫃、Notion、Google 文件等），電子郵件地址。
 - `FORBIDDEN` 環境變數指定的字（CI 裡已經設好，要加字就在 repo 變數 `FORBIDDEN_WORDS` 加）。

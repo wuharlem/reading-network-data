@@ -14,7 +14,7 @@ NODE_FIELDS = {
     'book': {'label', 'original', 'year', 'lang', 'source'},
     'author': {'label', 'original', 'country', 'years', 'source'},
     'theme': {'label', 'original'},
-    'motif': {'label', 'original', 'question'},
+    'motif': {'label', 'original', 'question', 'questionEn'},
     'field': {'label', 'original', 'level'},
     'award': {'label', 'original'},
 }
@@ -30,6 +30,8 @@ ASPECT = {'文體', '主題', '形式', '思想', '題材', '啟蒙'}
 PERSONAL_URL = re.compile(
     r'goodreads\.com/(user|review/list|review/show|notes)\b|kobo\.com/[^"\s]*/library\b|claude\.ai/|notion\.(so|site)/|'
     r'docs\.google\.com/|drive\.google\.com/|mail\.google\.com/', re.I)
+# a page of search results is not a source (docs/METHOD.md): it shows something else tomorrow
+SEARCH_URL = re.compile(r'^https?://(search\.books\.com\.tw/|(www\.)?google\.[a-z.]+/search|(www\.)?bing\.com/search|duckduckgo\.com/\?)', re.I)
 EMAIL = re.compile(r'[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}')
 
 
@@ -75,6 +77,8 @@ def validate(data, forbidden=None):
         src = n.get('source', [])
         if not isinstance(src, list) or any(not isinstance(u, str) or not re.match(r'https?://', u) for u in src):
             bad.append('%s: source must be a list of http(s) links' % where)
+        elif any(SEARCH_URL.match(u) for u in src):
+            bad.append('%s: source is a page of search results, link the page itself' % where)
     seen = set()
     for e in data['edges']:
         where = 'edge %s %s > %s' % (e.get('type'), e.get('source'), e.get('target'))
@@ -109,6 +113,11 @@ def validate(data, forbidden=None):
             ref = [ref]
         if not isinstance(ref, list) or any(not isinstance(u, str) or not re.match(r'https?://', u) for u in ref):
             bad.append('%s: ref must be an http(s) link or a list of them' % where)
+    # a node nothing connects to has no page worth opening (a translator left behind when the private lines were cut, for one)
+    used = {x for e in data['edges'] for x in (e.get('source'), e.get('target'))}
+    for nid in nodes:
+        if nid not in used:
+            bad.append('node %s: no line connects to it' % nid)
     word = re.compile(forbidden, re.I) if forbidden else None
     for item, where in [(n, 'node %s' % n.get('id')) for n in data['nodes']] + \
                        [(e, 'edge %s %s > %s' % (e.get('type'), e.get('source'), e.get('target'))) for e in data['edges']]:

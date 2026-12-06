@@ -39,6 +39,20 @@ class ValidateTest(unittest.TestCase):
     def test_good_data_passes(self):
         self.assertEqual(validate(GOOD), [])
 
+    def test_english_question_is_allowed(self):
+        self.assertEqual(self.problems(lambda d: d['nodes'][4].update(questionEn='Why?')), [])
+
+    def test_node_without_any_line_is_refused(self):
+        self.assertRefused(lambda d: d['nodes'].append({'id': 'a-translator', 'type': 'author', 'label': '譯者'}),
+                           'node a-translator: no line connects to it')
+
+    def test_search_result_page_is_not_a_source(self):
+        for url in ('https://search.books.com.tw/search/query/key/x/cat/BKA', 'https://www.google.com/search?q=x'):
+            self.assertRefused(lambda d: d['nodes'][2].update(source=[url]), 'page of search results')
+
+    def test_library_record_under_a_search_host_is_a_source(self):
+        self.assertEqual(self.problems(lambda d: d['nodes'][2].update(source=['https://search.worldcat.org/title/32391431'])), [])
+
     def test_personal_fields_on_a_book_are_refused(self):
         for field, value in (('status', '讀完'), ('rating', 4.5), ('isbn', '9780000000002'), ('readLang', '中文'),
                              ('finished', '2026-01-01'), ('notes', 'x'), ('rec', 'x'), ('byClaude', True),

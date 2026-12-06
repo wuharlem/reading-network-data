@@ -3,7 +3,7 @@ import json, os, subprocess, sys, tempfile, unittest
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 sys.path.insert(0, os.path.join(ROOT, 'scripts'))
 from check_version import check, has_notes, number  # noqa: E402
-from release_notes import notes  # noqa: E402
+from release_notes import notes, release_commit  # noqa: E402
 
 LOG = '# Log\n\n## v1.1.0 (today)\n\n- added a book\n\n## v1.0.0\n\n- first\n'
 OLD = {'format': 1, 'version': '1.0.0', 'nodes': [{'id': 'a-one'}], 'edges': []}
@@ -16,6 +16,84 @@ def now(version, **change):
 def read(name):
     with open(os.path.join(ROOT, name), encoding='utf-8') as f:
         return f.read()
+
+
+class History:
+    """A throwaway git repository to try release_commit() on."""
+
+    def __init__(self, folder):
+        self.root = folder
+        self.git('init', '-q', '-b', 'main')
+
+    def git(self, *args):
+        env = dict(os.environ, GIT_AUTHOR_NAME='t', GIT_AUTHOR_EMAIL='t@example.org', GIT_COMMITTER_NAME='t',
+                   GIT_COMMITTER_EMAIL='t@example.org')
+        got = subprocess.run(('git', '-C', self.root, '-c', 'commit.gpgsign=false') + args, capture_output=True, text=True, env=env)
+        assert got.returncode == 0, got.stderr
+        return got.stdout.strip()
+
+    def commit(self, version=None, noted=(), spaced=False):
+        """One commit; with a version, data.json is rewritten, and CHANGELOG.md gets a section per noted version."""
+        if version:
+            with open(os.path.join(self.root, 'data.json'), 'w', encoding='utf-8') as f:
+                data = dict(OLD, version=version)
+                f.write(json.dumps(data, indent=2) if spaced else json.dumps(data, separators=(',', ':')))
+        with open(os.path.join(self.root, 'CHANGELOG.md'), 'a', encoding='utf-8') as f:
+            f.write(''.join('## v%s\n\n- notes\n\n' % v for v in noted) or '\n')
+        self.git('add', '-A')
+        self.git('commit', '-q', '-m', 'c')
+        return self.git('rev-parse', 'HEAD')
+
+
+class ReleaseCommitTest(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.h = History(folder.name)
+
+    def test_the_tag_belongs_on_the_commit_that_brought_the_version(self):
+        self.h.commit('1.0.0', noted=['1.0.0'])
+        bump = self.h.commit('1.1.0', noted=['1.1.0'])
+        self.h.commit()
+        self.h.commit()
+        self.assertEqual(release_commit(self.h.root), bump)
+
+    def test_however_data_json_is_spaced(self):
+        self.h.commit('1.0.0', noted=['1.0.0'])
+        bump = self.h.commit('1.1.0', noted=['1.1.0'], spaced=True)
+        self.h.commit()
+        self.assertEqual(release_commit(self.h.root), bump)
+
+    def test_a_version_whose_notes_came_later_is_tagged_where_the_notes_arrived(self):
+        self.h.commit('1.0.0', noted=['1.0.0'])
+        self.h.commit('1.1.0')
+        fixed = self.h.commit(noted=['1.1.0'])
+        self.assertEqual(release_commit(self.h.root), fixed)
+
+    def test_a_version_brought_back_after_a_revert_is_tagged_on_its_second_arrival(self):
+        self.h.commit('1.0.0', noted=['1.0.0', '1.1.0'])
+        self.h.commit('1.1.0')
+        self.h.commit('1.0.0')
+        again = self.h.commit('1.1.0')
+        self.assertEqual(release_commit(self.h.root), again)
+
+    def test_a_merged_branch_is_tagged_on_the_merge_not_on_the_branch(self):
+        self.h.commit('1.0.0', noted=['1.0.0'])
+        self.h.git('checkout', '-q', '-b', 'bump')
+        self.h.commit('1.1.0', noted=['1.1.0'])
+        self.h.git('checkout', '-q', 'main')
+        with open(os.path.join(self.h.root, 'other.txt'), 'w') as f:
+            f.write('work merged meanwhile')
+        self.h.git('add', '-A')
+        self.h.git('commit', '-q', '-m', 'other')
+        self.h.git('merge', '-q', '--no-ff', '-m', 'merge', 'bump')
+        merge = self.h.git('rev-parse', 'HEAD')
+        self.h.commit()
+        self.assertEqual(release_commit(self.h.root), merge)
+
+    def test_nothing_to_tag_when_the_version_has_no_notes(self):
+        self.h.commit('1.0.0')
+        self.assertIsNone(release_commit(self.h.root))
 
 
 class CheckVersionTest(unittest.TestCase):

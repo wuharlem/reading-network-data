@@ -1,0 +1,99 @@
+import copy, os, sys, unittest
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'scripts'))
+from validate import validate
+
+GOOD = {
+    'nodes': [
+        {'id': 'a-one', 'type': 'author', 'label': '甲', 'original': 'One', 'country': 'X', 'years': '1900–1980',
+         'source': ['https://example.org/a']},
+        {'id': 'a-two', 'type': 'author', 'label': '乙'},
+        {'id': 'b-one', 'type': 'book', 'label': '書', 'year': 1950, 'lang': '英文', 'source': ['https://example.org/b']},
+        {'id': 't-one', 'type': 'theme', 'label': '題', 'original': 'Theme'},
+        {'id': 'm-one', 'type': 'motif', 'label': '母', 'original': 'Motif', 'question': '?'},
+        {'id': 'f-one', 'type': 'field', 'label': '域', 'original': 'Field', 'level': '大類'},
+        {'id': 'aw-one', 'type': 'award', 'label': '獎'},
+    ],
+    'edges': [
+        {'type': 'wrote', 'source': 'a-one', 'target': 'b-one'},
+        {'type': 'theme', 'source': 'b-one', 'target': 't-one'},
+        {'type': 'motif', 'source': 't-one', 'target': 'm-one'},
+        {'type': 'field', 'source': 'b-one', 'target': 'f-one'},
+        {'type': 'award', 'source': 'b-one', 'target': 'aw-one', 'note': '1951', 'ref': 'https://example.org/prize'},
+        {'type': 'influence', 'source': 'a-one', 'target': 'a-two', 'note': '乙說過受甲影響。', 'how': ['自述'],
+         'aspect': ['文體'], 'ref': ['https://example.org/i']},
+    ],
+}
+
+
+class ValidateTest(unittest.TestCase):
+    def problems(self, change, forbidden=None):
+        data = copy.deepcopy(GOOD)
+        change(data)
+        return validate(data, forbidden)
+
+    def assertRefused(self, change, expect, forbidden=None):
+        found = self.problems(change, forbidden)
+        self.assertTrue(any(expect in line for line in found), found)
+
+    def test_good_data_passes(self):
+        self.assertEqual(validate(GOOD), [])
+
+    def test_personal_fields_on_a_book_are_refused(self):
+        for field, value in (('status', '讀完'), ('rating', 4.5), ('isbn', '9780000000002'), ('readLang', '中文'),
+                             ('finished', '2026-01-01'), ('notes', 'x'), ('rec', 'x'), ('byClaude', True),
+                             ('loadEst', {'brain': '高'}), ('diff', {}), ('series', 'S'), ('hide', True)):
+            self.assertRefused(lambda d: d['nodes'][2].update({field: value}), 'not allowed in public data: ' + field)
+
+    def test_personal_node_and_edge_types_are_refused(self):
+        self.assertRefused(lambda d: d['nodes'].append({'id': 'd-1950', 'type': 'decade', 'label': 'x'}), 'not public')
+        self.assertRefused(lambda d: d['edges'].append({'type': 'pair', 'source': 'b-one', 'target': 'b-one'}), 'not public')
+        self.assertRefused(lambda d: d['edges'].append({'type': 'translated', 'source': 'a-two', 'target': 'b-one'}), 'not public')
+
+    def test_notes_on_plain_edges_are_refused(self):
+        self.assertRefused(lambda d: d['edges'][1].update({'note': 'my thought'}), 'not allowed in public data: note')
+
+    def test_forbidden_text_is_refused_whatever_the_case(self):
+        change = lambda d: d['edges'][5].update({'note': '這是 Reader 的版本'})
+        self.assertEqual(self.problems(change), [])
+        self.assertRefused(change, 'forbidden text', forbidden='reader')
+
+    def test_links_into_personal_accounts_are_refused(self):
+        for url in ('https://www.goodreads.com/user/show/123', 'https://www.goodreads.com/review/list/123',
+                    'https://www.kobo.com/tw/zh/library', 'https://claude.ai/artifact/abc', 'https://www.notion.so/x'):
+            self.assertRefused(lambda d: d['nodes'][2].update({'source': [url]}), 'personal account')
+
+    def test_public_goodreads_pages_are_fine(self):
+        ok = ['https://www.goodreads.com/book/show/5470.1984', 'https://www.goodreads.com/questions/1']
+        self.assertEqual(self.problems(lambda d: d['nodes'][2].update({'source': ok})), [])
+
+    def test_email_addresses_are_refused(self):
+        self.assertRefused(lambda d: d['edges'][5].update({'note': 'ask someone@example.com'}), 'e-mail')
+
+    def test_duplicate_and_malformed_ids_are_refused(self):
+        self.assertRefused(lambda d: d['nodes'].append(dict(d['nodes'][0])), 'duplicate id')
+        self.assertRefused(lambda d: d['nodes'].append({'id': 'a one', 'type': 'author', 'label': 'x'}), 'letters, digits')
+        self.assertRefused(lambda d: d['nodes'].append({'id': 'x-one', 'type': 'author', 'label': 'x'}), 'must start with a-')
+
+    def test_edges_must_join_existing_nodes_the_right_way_round(self):
+        self.assertRefused(lambda d: d['edges'].append({'type': 'wrote', 'source': 'a-one', 'target': 'b-gone'}), 'is not a node')
+        self.assertRefused(lambda d: d['edges'].append({'type': 'wrote', 'source': 'b-one', 'target': 'a-two'}), 'must run from')
+        self.assertRefused(lambda d: d['edges'].append(dict(d['edges'][0])), 'duplicate edge')
+
+    def test_lineage_lines_need_a_note_and_known_words(self):
+        self.assertRefused(lambda d: d['edges'][5].pop('note'), 'needs a note')
+        self.assertRefused(lambda d: d['edges'][5].update({'how': ['聽說']}), 'how must be')
+        self.assertRefused(lambda d: d['edges'][5].update({'aspect': '文體'}), 'aspect must be')
+
+    def test_links_and_years_must_be_well_formed(self):
+        self.assertRefused(lambda d: d['nodes'][2].update({'year': '1950'}), 'whole number')
+        self.assertRefused(lambda d: d['nodes'][2].update({'source': ['ftp://x']}), 'source must be')
+        self.assertRefused(lambda d: d['edges'][5].update({'ref': ['see the book']}), 'ref must be')
+
+    def test_top_level_shape(self):
+        self.assertEqual(len(validate({'nodes': []})), 1)
+        self.assertEqual(len(validate({'nodes': [], 'edges': [], 'state': []})), 1)
+
+
+if __name__ == '__main__':
+    unittest.main()

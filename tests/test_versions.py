@@ -30,6 +30,16 @@ class CheckVersionTest(unittest.TestCase):
         found = check(dict(OLD, version='1.1.0'), now('1.0.0', edges=[{'type': 'wrote'}]), LOG)
         self.assertTrue(any('did not go up' in line for line in found), found)
 
+    def test_a_change_of_format_alone_also_needs_a_higher_version(self):
+        found = check(OLD, now('1.0.0', format=2), LOG)
+        self.assertTrue(any('did not go up' in line for line in found), found)
+
+    def test_notes_for_a_longer_version_do_not_count(self):
+        log = '## v1.2.0-beta\n\n- trial\n\n## v1.0.0\n\n- first\n'
+        self.assertFalse(has_notes(log, '1.2.0'))
+        self.assertIsNone(notes(log, '1.2.0'))
+        self.assertTrue(has_notes(log, '1.2.0-beta'))
+
     def test_unchanged_data_may_keep_its_version(self):
         self.assertEqual(check(OLD, now('1.0.0'), LOG), [])
 

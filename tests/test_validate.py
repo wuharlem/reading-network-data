@@ -50,6 +50,14 @@ class ValidateTest(unittest.TestCase):
         for value in ('v1.0.0', '1.0', 1, '1.0.0-beta', ''):
             self.assertRefused(lambda d: d.update(version=value), 'version must be three numbers')
 
+    def test_a_format_written_as_a_fraction_is_refused(self):
+        self.assertRefused(lambda d: d.update(format=1.0), 'format must be 1')
+
+    def test_malformed_lists_are_reported_not_crashed_on(self):
+        self.assertRefused(lambda d: d.update(nodes=['a-one']), '"nodes" must be a list of objects')
+        self.assertRefused(lambda d: d.update(edges={}), '"edges" must be a list of objects')
+        self.assertRefused(lambda d: d['edges'][0].update(source=['a-one']), 'source and target must be node ids')
+
     def test_english_question_is_allowed(self):
         self.assertEqual(self.problems(lambda d: d['nodes'][4].update(questionEn='Why?')), [])
 

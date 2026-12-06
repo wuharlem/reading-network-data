@@ -4,7 +4,7 @@
 usage: python3 scripts/check_version.py <data.json before> <data.json now> [CHANGELOG.md]
 
 The site shows the version of the data in its footer, so a version that stands still while the data moves would
-tell readers something untrue. When nodes or edges differ between the two files, the version in the new file must be
+tell readers something untrue. When anything but the version differs between the two files, the version in the new file must be
 higher than the one in the old file. In every case the version must have its own section in the changelog.
 """
 import json
@@ -23,7 +23,7 @@ def number(version):
 
 def has_notes(changelog, version):
     """True when the changelog has a "## v<version>" heading with some text under it, before the next heading."""
-    m = re.search(r'^## v%s(?![\w.])[^\n]*\n(.*?)(?=^## |\Z)' % re.escape(version), changelog, re.M | re.S)
+    m = re.search(r'^## v%s(?!\S)[^\n]*\n(.*?)(?=^## |\Z)' % re.escape(version), changelog, re.M | re.S)
     return bool(m and m.group(1).strip())
 
 
@@ -33,7 +33,9 @@ def check(before, now, changelog):
     version = now.get('version')
     if number(version) == (0, 0, 0):
         return ['data.json has no version of the form 1.2.0']
-    changed = before.get('nodes') != now.get('nodes') or before.get('edges') != now.get('edges')
+    # everything but the version itself counts: nodes, edges, and the format number
+    rest = lambda data: {k: v for k, v in data.items() if k != 'version'}
+    changed = rest(before) != rest(now)
     if changed and number(version) <= number(before.get('version')):
         bad.append('the data changed but the version did not go up (was %s, is %s): raise "version" in data.json'
                    % (before.get('version'), version))

@@ -47,10 +47,13 @@ def validate(data, forbidden=None):
     bad = []
     if not isinstance(data, dict) or set(data) != {'format', 'version', 'nodes', 'edges'}:
         return ['top level must be an object with exactly "format", "version", "nodes" and "edges"']
-    if data['format'] != FORMAT['format'] or isinstance(data['format'], bool):
+    if type(data['format']) is not int or data['format'] != FORMAT['format']:
         bad.append('format must be %d, the format this repository checks against' % FORMAT['format'])
     if not isinstance(data['version'], str) or not VERSION.fullmatch(data['version']):
         bad.append('version must be three numbers, such as 1.2.0')
+    for key in ('nodes', 'edges'):
+        if not isinstance(data[key], list) or any(not isinstance(x, dict) for x in data[key]):
+            return bad + ['"%s" must be a list of objects' % key]
     nodes = {}
     for n in data['nodes']:
         nid = n.get('id')
@@ -86,7 +89,10 @@ def validate(data, forbidden=None):
         if kind not in EDGE_FIELDS:
             bad.append('%s: type is not public' % where)
             continue
-        key = (kind, e.get('source'), e.get('target'))
+        if not isinstance(e.get('source'), str) or not isinstance(e.get('target'), str):
+            bad.append('%s: source and target must be node ids' % where)
+            continue
+        key = (kind, e['source'], e['target'])
         if key in seen:
             bad.append('%s: duplicate edge' % where)
         seen.add(key)

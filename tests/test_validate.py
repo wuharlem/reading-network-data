@@ -65,6 +65,24 @@ class ValidateTest(unittest.TestCase):
         self.assertRefused(lambda d: d['nodes'].append({'id': 'a-translator', 'type': 'author', 'label': '譯者'}),
                            'node a-translator: no line connects to it')
 
+    def test_writer_and_book_can_carry_an_introduction(self):
+        def add(d):
+            d['nodes'][0].update(bio='寫小說的人。', bioEn='A novelist.', wiki='https://zh.wikipedia.org/wiki/甲')
+            d['nodes'][2].update(intro='一本書。', introEn='A book.')
+        self.assertEqual(self.problems(add), [])
+
+    def test_an_introduction_on_the_wrong_kind_of_node_is_refused(self):
+        self.assertRefused(lambda d: d['nodes'][2].update(bio='寫小說的人。'), 'fields not allowed')
+        self.assertRefused(lambda d: d['nodes'][0].update(intro='一本書。'), 'fields not allowed')
+
+    def test_an_empty_introduction_is_refused(self):
+        self.assertRefused(lambda d: d['nodes'][0].update(bio=' '), 'bio must be text')
+        self.assertRefused(lambda d: d['nodes'][2].update(intro=['一本書。']), 'intro must be text')
+
+    def test_wiki_must_be_a_wikipedia_article(self):
+        for bad in ('https://example.org/wiki/One', 'http://zh.wikipedia.org/wiki/甲', 'https://zh.wikipedia.org/', 'javascript:alert(1)', 7):
+            self.assertRefused(lambda d: d['nodes'][0].update(wiki=bad), 'wiki must be a Wikipedia article')
+
     def test_search_result_page_is_not_a_source(self):
         for url in ('https://search.books.com.tw/search/query/key/x/cat/BKA', 'https://www.google.com/search?q=x'):
             self.assertRefused(lambda d: d['nodes'][2].update(source=[url]), 'page of search results')

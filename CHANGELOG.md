@@ -8,6 +8,18 @@
 
 每次改 `data.json` 都要升版號，並在這裡最上面加一節；CI 會檢查。合併到 `main` 後會自動打 tag、發 GitHub Release。
 
+## v2.9.0 (2026-12-08)
+
+第九批作者介紹和書的簡介，節點和線沒有增減。
+
+- 多了 49 位作者的 `bio` 和 `wiki`（江國香織到老子），和他們名下 6 本書的 `intro`。全部累計是 495 本書、512 位作者、490 個維基百科連結。
+- 選法和上一批一樣：照代號字母順序，取還沒有 `bio` 的下 60 位作者（`a-ekuni-kaori` 到 `a-laozi`；今野緒雪也在這個範圍裡，v2.7.0 已經記過她沒有英文條目，這次跳過不算），用節點的原文姓名去找維基百科條目，找到的條目加進 `source`。只寫導言說到的事，沒有確定中文譯名的人名和書名保留原文；這一批取得的導言多半只有第一句，所以不少介紹只有一句話。
+- 兩位用的是中文條目：徐振輔、許介鱗。M. Esther Harding 的條目是 Mary Esther Harding，瑪莎．葛森的條目是 M. Gessen，方東美的條目是 Thomé H. Fang。
+- 十一位 `bio` 和 `wiki` 留空：Liliane Frey-Rohn、Emma Glass、羅伯特．海格斯壯、Peter Homans、項退結、Stephen Hugh-Jones、湯瑪士．克許、Cheston Knapp（沒有查到條目）；原田比香、小泉文夫（日文條目有，但這次取得的摘要不完整）；蔣話（沒有查）。
+- 補了徐振輔的 `years`（依中文條目），和瑪莎．葛森（US）、Adolf Guggenbühl-Craig（CH）的 `country`（依條目導言）。
+- 這 60 位作者名下還沒有簡介的書有 63 本，這次只寫了查得到條目、而且條目說得出內容的 6 本：《百年孤寂》、《編織聖草》、《道德經》、The Correspondent、《中國哲學簡史》、Geschichte des Materialismus。其他 57 本留空（《跳火堆》的條目導言只有出版資料）。
+- Friedrich Albert Lange 的介紹裡，第二版的年份依據的是他那本書的條目，也加進了 `source`。
+
 ## v2.8.0 (2026-12-08)
 
 第八批作者介紹和書的簡介，節點和線沒有增減。

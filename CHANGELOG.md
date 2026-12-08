@@ -8,6 +8,18 @@
 
 每次改 `data.json` 都要升版號，並在這裡最上面加一節；CI 會檢查。合併到 `main` 後會自動打 tag、發 GitHub Release。
 
+## v2.10.0 (2026-12-08)
+
+第十批作者介紹和書的簡介，節點和線沒有增減。作者介紹到這一批幾乎都查過一輪，還有四位沒有查（見下）。
+
+- 多了 62 位作者的 `bio` 和 `wiki`（Lesley Blanch 到莊子），和他們名下 4 本書的 `intro`。全部累計是 499 本書、574 位作者、552 個維基百科連結。
+- 選法和前兩批一樣：照代號字母順序，取 `a-laozi` 之後所有還沒有 `bio` 的作者，共 84 位（納維德．莫迪里也在這個範圍裡，v2.6.0 已經記過他沒有英文條目，這次跳過不算，實際查了 83 位），用節點的原文姓名去找維基百科條目，找到的條目加進 `source`。只寫導言說到的事，沒有確定中文譯名的人名和書名保留原文；取得的導言多半只有第一句，所以不少介紹只有一句話。
+- 四位用的是中文條目：李筱峰、真杉靜枝、翁鬧、楊千鶴。임철우的條目是 Im Cheolu，Madame de Sévigné 的條目是 Marie de Rabutin-Chantal, marquise de Sévigné，莊子的條目是 Zhuang Zhou，Trijang Rinpoche 的條目是 Trijang Lobsang Yeshe Tenzin Gyatso。
+- 二十一位 `bio` 和 `wiki` 留空。沒有查到條目的十六位：Peter Lazaroff、Mary Gluck、Kalena Miller、Theodore Moriarty、Nguyễn Trọng Thuật、Neel Patel、J. F. Penn、泰瑞莎．里德、James Scott、Thích Mật Thể、Ericka Waller、Stephen Wolinsky、鄔昆如、Carol Kaesuk Yoon、凌性傑（查詢被擋）、Josh Weil（同名條目是另一件事）。張惠雯的中文條目是同名的另一個人，不用。沒有查的四位：永瀬隼介、Rachel Niehuus、Dale T. Phillips、Grace Walker。
+- 補了 Trijang Rinpoche 的 `years`（1901–1981），翁鬧的 `years` 從「?–1940」改成「1910–1940」（依中文條目），以及 Kenneth L. Pike（US）、Dawn Raffel（US）、Mark Wallington（GB）的 `country`。都依條目導言。
+- 這 84 位作者名下還沒有簡介的書有 90 本，這次只寫了條目說得出內容的 4 本：《莊子》、《密やかな結晶》、《此生，你我皆短暫燦爛》、《他們之後的孩子》（最後一本依據的是作者條目）。其他 86 本留空。
+- 做完這一批，還沒有 `bio` 的作者剩 43 位，多數是查過沒有條目或取不到摘要的，另有上面四位和蔣話還沒有查；還沒有 `intro` 的書要改用書店和出版社的頁面查。
+
 ## v2.9.0 (2026-12-08)
 
 第九批作者介紹和書的簡介，節點和線沒有增減。

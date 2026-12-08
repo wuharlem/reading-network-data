@@ -8,6 +8,18 @@
 
 每次改 `data.json` 都要升版號，並在這裡最上面加一節；CI 會檢查。合併到 `main` 後會自動打 tag、發 GitHub Release。
 
+## v2.9.0 (2026-12-08)
+
+第九批作者介紹和書的簡介，節點和線沒有增減。
+
+- 多了 49 位作者的 `bio` 和 `wiki`（江國香織到老子），和他們名下 7 本書的 `intro`。全部累計是 496 本書、512 位作者、490 個維基百科連結。
+- 選法和上一批一樣：照代號字母順序，取還沒有 `bio` 的下 60 位作者（`a-ekuni-kaori` 到 `a-laozi`），用節點的原文姓名去找維基百科條目，找到的條目加進 `source`。只寫導言說到的事，沒有確定中文譯名的人名和書名保留原文；這一批取得的導言多半只有第一句，所以不少介紹只有一句話。
+- 兩位用的是中文條目：徐振輔、許介鱗。M. Esther Harding 的條目是 Mary Esther Harding，瑪莎．葛森的條目是 M. Gessen，方東美的條目是 Thomé H. Fang。
+- 十一位 `bio` 和 `wiki` 留空：Liliane Frey-Rohn、Emma Glass、羅伯特．海格斯壯、Peter Homans、項退結、Stephen Hugh-Jones、湯瑪士．克許、Cheston Knapp（沒有查到條目）；原田比香、小泉文夫（日文條目有，但這次取得的摘要不完整）；蔣話（沒有查）。
+- 補了徐振輔的 `years`（依中文條目），和瑪莎．葛森（US）、Adolf Guggenbühl-Craig（CH）的 `country`（依條目導言）。
+- 這 60 位作者名下還沒有簡介的書有 63 本，這次只寫了查得到條目、而且條目說得出內容的 7 本：《跳火堆》、《百年孤寂》、《編織聖草》、《道德經》、The Correspondent、《中國哲學簡史》、Geschichte des Materialismus。其他 56 本留空。
+- Friedrich Albert Lange 的介紹裡，出版年份依據的是他那本書的條目，也加進了 `source`。
+
 ## v2.8.0 (2026-12-08)
 
 第八批作者介紹和書的簡介，節點和線沒有增減。
@@ -17,7 +29,7 @@
 - 三位作者用的不是英文條目：張炎憲（中文）、Adeline Daumard（法文）、Leonardo Colombati（義大利文）。Nick Cutter 的條目是本名 Craig Davidson，Anthony B. Atkinson 的條目是 Tony Atkinson。
 - 八位沒有查到維基百科條目，`bio` 和 `wiki` 留空：Yuvan Aves、Andrea Blythe、Jérôme Bonnetto、塔米．路易斯．布朗、Leland Cheuk、L. E. Daniels、Nina de Gramont、Rae DelBianco。
 - Anthony B. Atkinson 和 Nathan Ballingrud 補了 `years`；六位原本沒有 `country` 的作者補了國家代碼（Anthony B. Atkinson GB、Nathan Ballingrud US、朱中宜 US、布洛克．克拉克 US、Brian Dillon IE、Eden Gray US）。都依條目的導言或短描述。
-- 這 61 位作者名下還沒有簡介的書有 64 本，這次只寫了查得到條目、而且條目說得出內容的 14 本，其他 50 本留空。其中三本的簡介依據的是作者條目，不是書的條目：Of All the Nerve: Deb Margolin, Solo、The Spell of the Sensuous、The Ballad of Emmett Till。《將軍族》的簡介依據的是同名小說的中文條目。
+- 這 61 位作者名下還沒有簡介的書有 63 本，這次只寫了查得到條目、而且條目說得出內容的 14 本，其他 50 本留空。其中三本的簡介依據的是作者條目，不是書的條目：Of All the Nerve: Deb Margolin, Solo、The Spell of the Sensuous、The Ballad of Emmett Till。《將軍族》的簡介依據的是同名小說的中文條目。
 - 修正十一位作者的舊 `bio`：圖上已經有中文書名的書，原本寫的是原文書名，現在改用節點的書名，其他原文書名補上書名號（漢娜．鄂蘭、貝琪．錢伯斯、匡靈秀、桑頓．懷爾德、安迪．威爾、理察．鮑爾斯、安東尼．聖修伯里、荻恩．佛瓊、萊夫．葛羅斯曼、大衛．岡克爾、克萊爾．吉根）。
 
 ## v2.7.0 (2026-12-08)

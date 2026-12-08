@@ -31,7 +31,7 @@ PERSONAL_URL = re.compile(
     r'docs\.google\.com/|drive\.google\.com/|mail\.google\.com/', re.I)
 # a page of search results is not a source (docs/METHOD.md): it shows something else tomorrow
 # the page shows `wiki` under the words "Wikipedia article", so nothing else may sit there
-WIKI_URL = re.compile(r'^https://[a-z-]+\.wikipedia\.org/wiki/.')
+WIKI_URL = re.compile(r'https://[a-z-]+\.wikipedia\.org/wiki/[^\s?#]\S*')
 SEARCH_URL = re.compile(r'^https?://(search\.books\.com\.tw/|(www\.)?google\.[a-z.]+/search|(www\.)?bing\.com/search|duckduckgo\.com/\?)', re.I)
 EMAIL = re.compile(r'[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}')
 
@@ -93,7 +93,7 @@ def validate(data, forbidden=None):
         for k in ('intro', 'introEn', 'bio', 'bioEn'):
             if k in n and (not isinstance(n[k], str) or not n[k].strip()):
                 bad.append('%s: %s must be text, leave the field out when there is none' % (where, k))
-        if 'wiki' in n and not (isinstance(n['wiki'], str) and WIKI_URL.match(n['wiki'])):
+        if 'wiki' in n and not (isinstance(n['wiki'], str) and WIKI_URL.fullmatch(n['wiki'])):
             bad.append('%s: wiki must be a Wikipedia article, https://<language>.wikipedia.org/wiki/<title>' % where)
         src = n.get('source', [])
         if not isinstance(src, list) or any(not isinstance(u, str) or not re.match(r'https?://', u) for u in src):

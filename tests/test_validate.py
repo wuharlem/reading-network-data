@@ -80,7 +80,8 @@ class ValidateTest(unittest.TestCase):
         self.assertRefused(lambda d: d['nodes'][2].update(intro=['一本書。']), 'intro must be text')
 
     def test_wiki_must_be_a_wikipedia_article(self):
-        for bad in ('https://example.org/wiki/One', 'http://zh.wikipedia.org/wiki/甲', 'https://zh.wikipedia.org/', 'javascript:alert(1)', 7):
+        for bad in ('https://example.org/wiki/One', 'http://zh.wikipedia.org/wiki/甲', 'https://zh.wikipedia.org/', 'javascript:alert(1)', 7,
+                    'https://zh.wikipedia.org/wiki/ ', 'https://zh.wikipedia.org/wiki/?', 'https://zh.wikipedia.org/wiki/甲 see also'):
             self.assertRefused(lambda d: d['nodes'][0].update(wiki=bad), 'wiki must be a Wikipedia article')
 
     def test_search_result_page_is_not_a_source(self):

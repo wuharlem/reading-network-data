@@ -3,10 +3,22 @@
 資料的版號寫在 `data.json` 最前面的 `version`，網站頁尾會顯示它。規則：
 
 - 第三碼：修正（錯字、補來源、改說明），沒有新增或刪除節點和線。
-- 第二碼：加了或刪了書、作者、主題、影響線，或開始填一種新的欄位。
+- 第二碼：加了或刪了書、作者、主題、影響線，或開始填一種新的欄位，或多了一整批作者介紹、書的簡介。
 - 第一碼：資料格式改到舊頁面讀不懂（`format` 也會跟著加一），或 id 大規模改名。
 
 每次改 `data.json` 都要升版號，並在這裡最上面加一節；CI 會檢查。合併到 `main` 後會自動打 tag、發 GitHub Release。
+
+## v2.8.0 (2026-12-08)
+
+第八批作者介紹和書的簡介，節點和線沒有增減。
+
+- 多了 53 位作者的 `bio` 和 `wiki`（Ales Adamovich 到 Loren Eiseley），和他們名下 14 本書的 `intro`。全部累計是 489 本書、463 位作者、441 個維基百科連結。
+- 選法換了：英文維基百科書條目的名單上一批做完，這一批起照代號字母順序，取還沒有 `bio` 的前 61 位作者（卡洛琳．班克勒也在這個範圍裡，v2.7.0 已經記過她沒有條目，這次跳過不算），用節點的原文姓名去找維基百科條目。找到的條目加進 `source`；寫法照前幾批的規則（只寫導言說到的事，沒有確定中文譯名的人名和書名保留原文）。
+- 三位作者用的不是英文條目：張炎憲（中文）、Adeline Daumard（法文）、Leonardo Colombati（義大利文）。Nick Cutter 的條目是本名 Craig Davidson，Anthony B. Atkinson 的條目是 Tony Atkinson。
+- 八位沒有查到維基百科條目，`bio` 和 `wiki` 留空：Yuvan Aves、Andrea Blythe、Jérôme Bonnetto、塔米．路易斯．布朗、Leland Cheuk、L. E. Daniels、Nina de Gramont、Rae DelBianco。
+- Anthony B. Atkinson 和 Nathan Ballingrud 補了 `years`；六位原本沒有 `country` 的作者補了國家代碼（Anthony B. Atkinson GB、Nathan Ballingrud US、朱中宜 US、布洛克．克拉克 US、Brian Dillon IE、Eden Gray US）。都依條目的導言或短描述。
+- 這 61 位作者名下還沒有簡介的書有 64 本，這次只寫了查得到條目、而且條目說得出內容的 14 本，其他 50 本留空。其中三本的簡介依據的是作者條目，不是書的條目：Of All the Nerve: Deb Margolin, Solo、The Spell of the Sensuous、The Ballad of Emmett Till。《將軍族》的簡介依據的是同名小說的中文條目。
+- 修正十一位作者的舊 `bio`：圖上已經有中文書名的書，原本寫的是原文書名，現在改用節點的書名，其他原文書名補上書名號（漢娜．鄂蘭、貝琪．錢伯斯、匡靈秀、桑頓．懷爾德、安迪．威爾、理察．鮑爾斯、安東尼．聖修伯里、荻恩．佛瓊、萊夫．葛羅斯曼、大衛．岡克爾、克萊爾．吉根）。
 
 ## v2.7.0 (2026-12-08)
 

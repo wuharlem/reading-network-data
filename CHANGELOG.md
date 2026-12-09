@@ -16,7 +16,7 @@
 - 做法：重新讀 `wiki` 那個條目（76 位是英文維基百科，Leonardo Colombati 是義大利文條目），請工具逐字引出導言和生平裡的句子，在原來那一句後面補上出身、經歷、代表作和獎項。只寫引出來的句子說到的事；年份和節點的 `years` 對過；網絡裡有節點的人名、書名用節點的名字，非英文作品不寫英譯書名（沒有原文書名就不寫）。來源就是原本的 `wiki`，`source` 沒有變。
 - 這 77 位：江國香織、艾杜瓦．路易、沈從文、Mariusz Szczygieł、Sherry B. Ortner、立原道造、Thomas W. Simons Jr.、John McGahern、Charlotte Bühler、Stuart Dybek、Elizabeth Bishop、Christopher Ruocchio、Philippe Sollers、Roman Jakobson、中村文則、Taiye Selasi、儒勒．凡爾納、戴震、金井美恵子、Henry de Montherlant、Erich Neumann、James T. Farrell、René Crevel、瑪里亞娜．安立奎茲、임철우、馬森、Vladimir Mayakovsky、夏笳、Simon Kuznets、史明、Guillaume Apollinaire、巴斯特納克、奧爾嘉．朵卡萩、汪曾祺、Brian Dillon、Jason Zweig、John Irving、Gertrude Stein、Charles Baudelaire、蒲松齡、佐藤春夫、威廉．薩默塞特．毛姆、Peter Hedges、華特．班雅明、果戈里、徐懷中、葉夫根尼．薩米爾欽、Rafael Cansinos Assens、方東美、Hermann Cohen、米爾恰．伊利亞德、Marcel Mauss、Blaise Pascal、duc de Saint-Simon、David Gessner、納撒尼爾．霍桑、Edna O'Brien、王夫之、西蒙．波娃、亞瑟．克拉克、Edgar Wind、Anthony Giddens、Jean Paul、王蒙、吉本隆明、Martín Espada、Graham Greene、André Malraux、龍樹菩薩、Dawn Raffel、釋太虛、小川洋子、維根斯坦、Jerzy Jedlicki、余英時、Gertrud Bing、Leonardo Colombati。
 - 80 位裡三位沒有做：徐振輔、翁鬧、許介鱗（`wiki` 是中文維基百科，這次用的工具讀不到）。
-- 還沒做的：108 位裡較長的 28 位（一句話但已有 34 到 39 個字），和另外 127 位只有一句、但已經超過 40 個字的介紹。
+- 還沒做的：108 位裡較長的 28 位（一句話但已有 32 到 39 個字），和另外 122 位有 `wiki`、只有一句、但已經有 40 個字以上的介紹。
 - 沒有動、要再確認的：Edgar Wind 條目說是英國藝術史家、生於柏林，`country` 是 DE；Guillaume Apollinaire 條目說是波蘭裔法國詩人，介紹照舊寫法國詩人；余英時 `country` 是 TW，條目說生於中國的美國歷史學家。
 
 ## v2.14.0 (2026-12-09)

@@ -8,6 +8,18 @@
 
 每次改 `data.json` 都要升版號，並在這裡最上面加一節；CI 會檢查。合併到 `main` 後會自動打 tag、發 GitHub Release。
 
+## v2.14.4 (2026-12-09)
+
+把只有一句的作者介紹補寬（第二段，做完），節點、線和欄位都沒有增減。
+
+- 改寫了 43 位作者的 `bio`，就是 v2.14.3 列為「還沒做」的那 43 位。到這裡，有 `wiki`、介紹只有一句的 153 位都補寬了。
+- 做法和 v2.14.3 一樣：重新讀 `wiki` 那個條目（43 位都是英文維基百科），請工具逐字引出講代表作、主張、職位和獎項的句子，在原來那一句後面補上經歷、代表作和思想。只寫條目說到的事；網絡裡有節點的人名、書名用節點的名字；非英文作品寫原文書名或臺灣通行的譯名。來源就是原本的 `wiki`，`source` 沒有變。
+- 這 43 位：S. I. Hayakawa、羅賓．沃爾．基默爾、Emmanuel Levinas、Gabriela Mistral、湯馬斯．哈代、托爾金、Frederick Antal、Samuel Taylor Coleridge、Friedrich Albert Lange、西格蒙德．佛洛伊德、Louise Erdrich、理查．道金斯、古斯塔夫．福樓拜、Franz Grillparzer、亨利．柏格森、維吉尼亞．伊凡斯、Marguerite Duras、Michel de Certeau、Henry Fielding、安妮．迪勒、Euripides、S. E. Hinton、約翰．繆爾、湯瑪斯．哈里斯、歌德、約瑟夫．海勒、Linda Hogan、Fritz Saxl、約翰．赫西、Richard Brautigan、劉宇昆、Alessandro Duranti、Ernst Fischer、馬塞爾．普魯斯特、William Gaddis、Gottfried Keller、孟德斯鳩、Umberto Eco、Anthony B. Atkinson、唐娜．塔特、Pat Conroy、威廉．梅克比斯．薩克萊、Lesley Blanch。
+- 原來那一句裡改掉的只有兩處書名：Gottfried Keller 的《Seldwyla Folks》（英譯名）改成原文《Die Leute von Seldwyla》，Umberto Eco 的《Foucault's Pendulum》改成原文《Il pendolo di Foucault》。另外有六位只是把原句拆開或調了順序、沒有拿掉內容：羅賓．沃爾．基默爾、Henry Fielding、安妮．迪勒、Richard Brautigan、唐娜．塔特、Lesley Blanch。
+- 會過時的數字都寫了時間點：維吉尼亞．伊凡斯的銷量寫明是到 2025 年 12 月。Louise Erdrich 條目裡「一共寫了 28 本書」沒有採用。
+- 安妮．迪勒的 `years`（`1945–2026`）沒有動：v2.14.3 說要再確認，這次讀到的條目寫她 2026 年 9 月過世，原來的值是對的。華倫．巴菲特、John Crowley 也重新讀了條目的生卒欄，兩位都在世，v2.14.3 的修改沒有問題。
+- 還是一句、不在這兩段範圍裡的：余英時、Dawn Raffel（v2.14.1 改寫過），和 5 位沒有 `wiki` 的作者（莫瑞．史坦、墨基爾、王思迅、Rachel Niehuus、Cheston Knapp）。
+
 ## v2.14.3 (2026-12-09)
 
 繼續把只有一句的作者介紹補寬（第一段），節點、線和欄位都沒有增減。

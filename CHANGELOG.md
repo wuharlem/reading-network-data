@@ -12,10 +12,12 @@
 
 繼續把只有一句的作者介紹補寬（第一段），節點、線和欄位都沒有增減。
 
-- 改寫了 110 位作者的 `bio`。範圍：重新數過，介紹只有一句的作者還有 158 位，其中 153 位有 `wiki`（v2.14.1 沒做的徐振輔、翁鬧、許介鱗也在裡面）；從最短的做起，這次做了 110 位。
+- 改寫了 110 位作者的 `bio`。範圍：重新數過，介紹只有一句的作者有 160 位，其中 155 位有 `wiki`；扣掉 v2.14.1 已經改寫過、但還是一句的余英時和 Dawn Raffel，要做的是 153 位（v2.14.1 沒做的徐振輔、翁鬧、許介鱗也在裡面），從最短的做起，這次做了 110 位。
 - 做法和 v2.14.1 一樣：重新讀 `wiki` 那個條目，請工具逐字引出講代表作、主張、職位和獎項的句子，在原來那一句後面補上經歷、代表作和思想。104 位讀的是英文維基百科，6 位讀的是中文維基百科（徐振輔、翁鬧、許介鱗、真杉靜枝、楊千鶴、李筱峰）。只寫條目說到的事；網絡裡有節點的人名、書名用節點的名字；非英文作品寫原文書名或臺灣通行的譯名，不寫英譯書名。來源就是原本的 `wiki`，`source` 沒有變。
 - 這 110 位：Yxta Maya Murray、Kenneth L. Pike、Adolf Guggenbühl-Craig、王育德、Vilfredo Pareto、Pierre Janet、Theodore Parker、Rob Doyle、加布列．賈西亞．馬奎斯、蘇珊．希瑪爾、伊凡．屠格涅夫、克莉絲汀娜．貝克．克蘭、Ales Adamovich、約翰．杜威、Greg Egan、韓得生、Barbara Hannah、Karen Joy Fowler、路易士．海德、吉卜林、Ladislav Klíma、老子、Thomas Bernhard、卡梅．答悟得、Marshall Sahlins、Aleksandr Solzhenitsyn、奧古斯丁、朱中宜、J. C. Flügel、班傑明．富蘭克林、Arthur Rimbaud、Loren Eiseley、泉鏡花、羅伯特．麥克法倫、弗拉基米爾．納博科夫、珍．奧斯汀、John Crowley、Paul Natorp、薩曼莎．哈維、Alan Watts、吉爾伯特．懷特、敦珠仁波切、Émile Durkheim、Eugene F. Fama、Ernest Labrousse、羅伯特．席爾迪尼、菲利普．德斯寇拉、拉爾夫．沃爾多．愛默生、Timothy Garton Ash、李翊雲、Edgar Allan Poe、Stanley Jeyaraja Tambiah、Andrzej Walicki、維吉尼亞．吳爾芙、安．法第曼、雷．布萊伯利、詹姆斯．希爾曼、Thomas Henry Huxley、Alfred Korzybski、Thomas Carlyle、E. E. Evans-Pritchard、W. G. Sebald、Liz Williams、艾比蓋兒．迪恩、Denis Diderot、丹尼爾．克勞斯、伊莉莎白．庫伯勒─羅斯、M. Esther Harding、奧根．海瑞格、蘇珊娜．克爾斯利、Mark Wallington、Johann Peter Hebel、Diana Beresford-Kroeger、海德格、莫泊桑、Cesare Pavese、Hubert Dreyfus、查爾斯．達爾文、湯瑪士．德昆西、Isak Dinesen、維克多．雨果、奧爾多．李奧帕德、Nyoshul Khenpo、Edward Bryant、弗蘭克、安德烈．紀德、德希達、Epictetus、川端康成、Andrew Bowie、華倫．巴菲特、傑克．凱魯亞克、Madame de Sévigné、勞倫斯．斯特恩、Arthur Edward Waite、錢穆、Margaret Fuller、Christian Baudelot、Hermann Broch、艾尼斯特．葛爾納、徐振輔、翁鬧、許介鱗、真杉靜枝、楊千鶴、李筱峰、威廉．詹姆斯、Fonda Lee、布萊恩．麥克蘭、查爾斯．狄更斯。
-- 原來那一句裡拿掉或改掉的：Rob Doyle 的「三部長篇、一本短篇集……」（數字會過時）；Eugene F. Fama 的「諾貝爾獎得主」改成寫明 2013 年和誰共同獲獎；Hubert Dreyfus 的「加州大學柏克萊分校哲學教授」（他已過世）改成任教的起訖；Stanley Jeyaraja Tambiah、Andrzej Walicki 的職位改寫成有年份的經歷；克莉絲汀娜．貝克．克蘭的句子重排。
+- 原來那一句裡拿掉或改掉的：Rob Doyle 的「三部長篇、一本短篇集……」（數字會過時）；Eugene F. Fama 的「諾貝爾獎得主」改成寫明 2013 年和誰共同獲獎；Hubert Dreyfus 的「加州大學柏克萊分校哲學教授」（他已過世）改成任教的起訖；Stanley Jeyaraja Tambiah、Andrzej Walicki 的職位改寫成有年份的經歷；克莉絲汀娜．貝克．克蘭的句子重排；Yxta Maya Murray 的「Loyola Marymount 法學院教授」照條目改成「在 Loyola 法學院教書」；翁鬧的「彰化社頭人」改成「彰化人」（條目的生平段寫的出生地是永靖，兩處對不起來，只留彰化）；泉鏡花本名後面的羅馬拼音拿掉；卡梅．答悟得的「最為人知的是……」改成依年份寫各本書；Hermann Broch 的《The Death of Virgil》改成原文書名《Der Tod des Vergil》；詹姆斯．希爾曼的「C. G. Jung Institute」改寫成「榮格學院」；李筱峰的學歷、職位重排。其餘的原句都留著。
+- 順手改的 `years`：華倫．巴菲特 `1930–2026` → `1930–`，John Crowley `1942–2026` → `1942–`；兩位的條目都寫還在世，`2026` 是 v2.0.0 留下來的錯。安妮．迪勒的 `1945–2026` 是同一種情形，她在下一段的名單裡，讀到條目再改。
+- Daniel Kraus 的「二十二部小說」寫明是到 2025 年底為止（條目的說法）。
 - 還沒做的（下一段）：同一份名單裡剩下的 43 位，從 S. I. Hayakawa、羅賓．沃爾．基默爾、Emmanuel Levinas、Gabriela Mistral、湯馬斯．哈代、托爾金到最長的 Lesley Blanch；這次用的讀網頁工具每小時有次數上限，用完了。
 - 不在範圍裡：5 位只有一句、但沒有 `wiki` 的作者（莫瑞．史坦、墨基爾、王思迅、Rachel Niehuus、Cheston Knapp），他們的介紹來自出版社的作者頁。
 

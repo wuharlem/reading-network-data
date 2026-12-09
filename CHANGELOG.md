@@ -8,6 +8,19 @@
 
 每次改 `data.json` 都要升版號，並在這裡最上面加一節；CI 會檢查。合併到 `main` 後會自動打 tag、發 GitHub Release。
 
+## v2.14.0 (2026-12-09)
+
+第十四批，只有作者介紹，節點和線沒有增減。
+
+- 多了 42 位作者的 `bio`，其中 6 位有 `wiki`。全部累計是 616 位作者有介紹、558 位有維基百科連結；書的簡介數字沒有變（713）。
+- 範圍：v2.10.0 之後還沒有介紹的 43 位作者，這次改查維基百科以外的來源：出版社的作者頁、作者自己的網站、大學或機構的頁面、訃聞。只寫頁面說到的事；年份放在 `years`，不寫進句子裡（事件的年份除外）；有節點的人名用節點的名字，其他保留原文。用到的頁面加進 `source`。
+- 6 位還是依維基百科條目，並填了 `wiki`：原田比香、小泉文夫、今野緒雪、永瀬隼介（日文條目，上次沒有取到內容或沒有查）、Liliane Frey-Rohn（德文條目）、Nguyễn Trọng Thuật（越南文條目）。
+- 36 位依其他頁面：出版社或書店的作者頁（Yuvan Aves、卡洛琳．班克勒、納維德．莫迪里、Nina de Gramont、Emma Glass、羅伯特．海格斯壯、Cheston Knapp、Neel Patel、James Scott、Ericka Waller、Josh Weil、Carol Kaesuk Yoon、L. E. Daniels、Rachel Niehuus、項退結、凌性傑、鄔昆如、蔣話）、作者自己的網站（Andrea Blythe、塔米．路易斯．布朗、Leland Cheuk、Rae DelBianco、Peter Lazaroff、Kalena Miller、J. F. Penn、Dale T. Phillips、泰瑞莎．里德、Stephen Wolinsky）、大學和機構的頁面（Peter Homans 的芝加哥大學訃聞、Stephen Hugh-Jones 的劍橋國王學院頁面、Mary Gluck 的布朗大學頁面、湯瑪士．克許的國際分析心理學會悼念文、Jérôme Bonnetto 的 Villa Gillet 頁面）、其他（Theodore Moriarty 依 Gareth Knight 的演講稿，Thích Mật Thể 依 Thư Viện Hoa Sen 的生平文章，張惠雯依百度百科）。
+- 來源比較弱的：作者自己寫的介紹（上面「作者自己的網站」那十位）只能當作自述；Theodore Moriarty 的生平依的是學生零星的回憶，來源自己也說大學紀錄查不到；張惠雯依百度百科；蔣話依讀書網的作者簡介。
+- 一位留空：Grace Walker，找到的出版社頁面只有書的介紹，沒有作者介紹。
+- 順手補的：`years` 四位（項退結 1923–2004、湯瑪士．克許 1936–2017、Nguyễn Trọng Thuật 1883–1940、張惠雯 1978–），都依上面的頁面；`country` 六位，頁面有寫國籍的才填（Jérôme Bonnetto FR、L. E. Daniels US、Rachel Niehuus US、Neel Patel US、Nguyễn Trọng Thuật VN、Theodore Moriarty IE）。
+- 沒有動、要再確認的：Thích Mật Thể 的生年，來源標題寫 1913、內文寫 1912，所以沒有填 `years`。
+
 ## v2.13.0 (2026-12-09)
 
 第十三批，只有書的簡介，節點和線沒有增減。

@@ -1,4 +1,4 @@
-{"format":2,"version":"2.17.0","nodes":[
+{"format":2,"version":"2.18.0","nodes":[
 {"id":"a-abrams","type":"author","label":"道格拉斯．亞伯拉姆","original":"Douglas Abrams","years":"1967–","bio":"作家、編輯和文學經紀人，創辦書籍與媒體公司 Idea Architects。與達賴喇嘛、屠圖合寫《The Book of Joy》，與珍．古德合寫《The Book of Hope》，也長年擔任屠圖的編輯和經紀人。","source":["https://en.wikipedia.org/wiki/The_Book_of_Joy","https://www.wikidata.org/wiki/Q44934372","https://doug-abrams.com/about"]},
 {"id":"a-ackerman","type":"author","label":"黛安．艾克曼","original":"Diane Ackerman","country":"US","years":"1948–","bio":"美國詩人、散文家和自然作家。著有《感官之旅》《園長夫人》《愛的百種名字》《人類時代》。","wiki":"https://en.wikipedia.org/wiki/Diane_Ackerman","source":["https://www.books.com.tw/products/0010802650","https://www.kingstone.com.tw/basic/2013940014189/","https://www.britannica.com/biography/Diane-Ackerman","https://en.wikipedia.org/wiki/Diane_Ackerman"]},
 {"id":"a-adamovich","type":"author","label":"Ales Adamovich","original":"Ales Adamovich","country":"BY","years":"1927–1994","bio":"蘇聯白俄羅斯作家、編劇、文學評論家和民主運動人士，用俄語和白俄羅斯語寫作。作品大多在寫二次大戰時德軍占領下的白俄羅斯，最出名的是中篇小說《Khatyn》，以及和 Daniil Granin 合寫的《Блокадная книга》；《Khatyn》在 1976 年得到白俄羅斯的 Yakub Kolas 國家文學獎。他也寫電影劇本，包括電影《Иди и смотри》。1962 到 1966 年在莫斯科大學教白俄羅斯文學。","wiki":"https://en.wikipedia.org/wiki/Ales_Adamovich","source":["https://www.criterion.com/current/posts/7006-read-and-see-ales-adamovich-and-literature-out-of-fire","https://www.wikidata.org/wiki/Q52488","https://en.wikipedia.org/wiki/Ales_Adamovich"]},
@@ -4597,6 +4597,8 @@
 {"type":"field","source":"b-lincoln-in-the-bardo","target":"f-historical-novel"},
 {"type":"theme","source":"b-lincoln-in-the-bardo","target":"t-death"},
 {"type":"theme","source":"b-lincoln-in-the-bardo","target":"t-loss"},
+{"type":"theme","source":"b-lincoln-in-the-bardo","target":"t-family"},
+{"type":"theme","source":"b-lincoln-in-the-bardo","target":"t-war"},
 {"type":"wrote","source":"a-haskell","target":"b-forest-unseen"},
 {"type":"field","source":"b-forest-unseen","target":"f-popular-science"},
 {"type":"theme","source":"b-forest-unseen","target":"t-forest"},
